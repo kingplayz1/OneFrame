@@ -2,7 +2,7 @@ import { MetadataRoute } from "next";
 import { prisma } from "@/auth";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = "https://oneframestudios.com";
+  const baseUrl = "https://oneframe-cyan.vercel.app";
 
   const staticPages = [
     {

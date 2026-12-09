@@ -4,4 +4,4 @@ Disallow: /admin/
 Disallow: /api/
 Disallow: /_next/
 Disallow: /static/
-Sitemap: https://oneframestudios.com/sitemap.xml
+Sitemap: https://oneframe-cyan.vercel.app/sitemap.xml
