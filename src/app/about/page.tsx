@@ -6,14 +6,19 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "The Roster | Meet Our Video Editors & VFX Artists - OneFrame Studios",
-  description: "Meet the elite team of video editors, color scientists, and VFX artists at OneFrame Studios. Specializing in gaming edits, cinematic montages, color grading, and motion graphics.",
+  description: "Meet the elite team of video editors, color scientists, and VFX artists at OneFrame Studios. Specializing in gaming edits, cinematic montages, color grading, and motion graphics. Team: Vivek (Heads Editor), Anurag Edits, Niloy Das, kingplayz.",
   keywords: [
     "video editing team", "meet the editors", "post production artists", "vfx artists",
     "color grading experts", "motion graphics designers", "creative video team",
     "oneframe studios roster", "video production crew",
     "video editor", "colorist", "vfx artist", "motion designer",
     "creative team", "professional editors", "studio team",
-    "editing professionals", "color grading artist", "VFX specialist"
+    "editing professionals", "color grading artist", "VFX specialist",
+    "Vivek", "Anurag Edits", "Niloy Das", "kingplayz", "saif",
+    "need video editor", "need short editor", "need reel editor", "need tiktok editor",
+    "need gaming editor", "need youtube editor", "need vfx editor", "need colorist",
+    "hire video editor", "hire reel editor", "hire short editor", "hire tiktok editor",
+    "freelance video editor", "freelance reel editor", "freelance gaming editor"
   ],
   openGraph: {
     title: "The Roster | OneFrame Studios",

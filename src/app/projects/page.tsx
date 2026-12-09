@@ -7,14 +7,19 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "Project Vault | Video Editing Portfolio - OneFrame Studios",
-  description: "Explore our curated portfolio of high-end video editing projects: gaming montages, cinematic films, commercials, music videos, and VFX showcases by OneFrame Studios editors.",
+  description: "Explore our curated portfolio of high-end video editing projects: gaming montages, cinematic films, commercials, music videos, and VFX showcases by OneFrame Studios editors. Team: Vivek, Anurag Edits, Niloy Das, kingplayz.",
   keywords: [
     "video editing portfolio", "gaming montages", "cinematic projects", "commercial editing",
     "music video editing", "vfx showcase", "editor portfolio", "post production work",
     "video editing examples", "creative video projects",
     "video editor", "colorist", "vfx artist", "motion designer",
     "creative team", "professional editors", "studio team",
-    "editing professionals", "color grading artist", "VFX specialist"
+    "editing professionals", "color grading artist", "VFX specialist",
+    "Vivek", "Anurag Edits", "Niloy Das", "kingplayz", "saif",
+    "need video editor", "need short editor", "need reel editor", "need tiktok editor",
+    "need gaming editor", "need youtube editor", "need vfx editor", "need colorist",
+    "hire video editor", "hire reel editor", "hire short editor", "hire tiktok editor",
+    "freelance video editor", "freelance reel editor", "freelance gaming editor"
   ],
   openGraph: {
     title: "Project Vault | OneFrame Studios",
