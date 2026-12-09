@@ -1,14 +1,37 @@
 import { prisma } from "@/auth";
 import AboutClient from "./AboutClient";
+import type { Metadata } from "next";
 
-export const revalidate = 60; // Revalidate every 60 seconds
+export const revalidate = 60;
 
-export const metadata = {
-  title: "The Roster | OneFrame Studios",
-  description: "Meet the elite editors, color scientists, and VFX artists at OneFrame Studios.",
+export const metadata: Metadata = {
+  title: "The Roster | Meet Our Video Editors & VFX Artists - OneFrame Studios",
+  description: "Meet the elite team of video editors, color scientists, and VFX artists at OneFrame Studios. Specializing in gaming edits, cinematic montages, color grading, and motion graphics.",
+  keywords: [
+    "video editing team", "meet the editors", "post production artists", "vfx artists",
+    "color grading experts", "motion graphics designers", "creative video team",
+    "oneframe studios roster", "video production crew"
+  ],
   openGraph: {
-    title: "The OneFrame Roster",
+    title: "The Roster | OneFrame Studios",
     description: "Meet the elite editors, color scientists, and VFX artists behind the magic.",
+    url: "https://oneframestudios.com/about",
+    siteName: "OneFrame Studios",
+    type: "website",
+    images: [
+      {
+        url: "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&q=80&w=1200",
+        width: 1200,
+        height: 630,
+        alt: "OneFrame Studios Team"
+      }
+    ]
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "The Roster | OneFrame Studios",
+    description: "Meet the elite editors, color scientists, and VFX artists behind the magic.",
+    images: ["https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&q=80&w=1200"]
   }
 };
 
@@ -48,5 +71,35 @@ export default async function AboutPage() {
     console.error("Failed to fetch about data:", e);
   }
 
-  return <AboutClient team={team} timeline={timeline} />;
+  // Structured data for Team (Organization with employees)
+  const teamSchema = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    "name": "OneFrame Studios",
+    "url": "https://oneframestudios.com",
+    "description": "Award-winning video editing, VFX, and color grading studio",
+    "employee": team.map((member) => ({
+      "@type": "Person",
+      "name": member.name,
+      "jobTitle": member.role,
+      "description": member.bio,
+      "image": member.imageUrl,
+      "worksFor": {
+        "@type": "Organization",
+        "name": "OneFrame Studios"
+      },
+      "knowsAbout": member.specialties,
+      "url": `https://oneframestudios.com/team/${member.slug}`
+    }))
+  };
+
+  return (
+    <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(teamSchema) }}
+      />
+      <AboutClient team={team} timeline={timeline} />
+    </>
+  );
 }

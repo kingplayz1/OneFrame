@@ -1,0 +1,519 @@
+﻿node.exe : npm notice run one-frame-studios@0.1.0 dev
+At C:\Users\bhakt\AppData\Roaming\npm\npm.ps1:24 char:5
++     & "node$exe"  "$basedir/node_modules/npm/bin/npm-cli.js" $args
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (npm notice run ...udios@0.1.0 dev:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+npm notice run next dev
+Γû▓ Next.js 16.2.10 (Turbopack)
+- Local:         http://localhost:3000
+- Network:       http://26.251.82.1:3000
+- Environments: .env
+Γ£ô Ready in 805ms
+
+Γ¿» ReferenceError: editors is not defined
+    at AdminDashboard (src\app\admin\page.tsx:265:17)
+  263 |       label: "Team Performance",
+  264 |       value: `${teamUtilization}% utilization`,
+> 265 |       trend: `${editors.length} editors`,
+      |                 ^
+  266 |       trendPositive: teamUtilization >= 70,
+  267 |       iconColor: "bg-purple-600/20 text-purple-500 border-purple-500/30",
+  268 |       bgGlow: "bg-purple-600/20" {
+  digest: '2167756819'
+}
+ GET /admin 307 in 1132ms (next.js: 253ms, application-code: 879ms)
+Γ¿» ReferenceError: editors is not defined
+    at AdminDashboard (src\app\admin\page.tsx:265:17)
+  263 |       label: "Team Performance",
+  264 |       value: `${teamUtilization}% utilization`,
+> 265 |       trend: `${editors.length} editors`,
+      |                 ^
+  266 |       trendPositive: teamUtilization >= 70,
+  267 |       iconColor: "bg-purple-600/20 text-purple-500 border-purple-500/30",
+  268 |       bgGlow: "bg-purple-600/20" {
+  digest: '2167756819'
+}
+ GET /admin 307 in 339ms (next.js: 6ms, application-code: 333ms)
+Persisting failed: Unable to write SST file 00000044.sst
+
+Caused by:
+    The system cannot find the path specified. (os error 3)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Γ¿» Error: ENOENT: no such file or directory, open 
+'E:\Website\OneFrame\.next\dev\server\app\admin\page\build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'E:\\Website\\OneFrame\\.next\\dev\\server\\app\\admin\\page\\build-manifest.json'
+}
+
+thread 'tokio-runtime-worker' (21224) panicked at 
+turbopack\crates\turbo-tasks-backend\src\backend\operation\mod.rs:197:17:
+Failed to restore task data (corrupted database or bug): Meta for TaskId 620)
+
+Caused by:
+    0: Looking up task storage for TaskId 620 from database failed
+    1: Unable to open static sorted file referenced from 00000007.meta
+    2: Unable to open static sorted file 00000001.sst
+    3: Failed to open SST file E:\Website\OneFrame\.next\dev\cache/turbopack\v16.2.10\00000001.sst
+    4: The system cannot find the path specified. (os error 3)
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'tokio-runtime-worker' (14744) panicked at 
+turbopack\crates\turbo-tasks-backend\src\backend\operation\mod.rs:197:17:
+Failed to restore task data (corrupted database or bug): Meta for TaskId 620)
+
+Caused by:
+    0: Looking up task storage for TaskId 620 from database failed
+    1: Unable to open static sorted file referenced from 00000007.meta
+    2: Unable to open static sorted file 00000001.sst
+    3: Failed to open SST file E:\Website\OneFrame\.next\dev\cache/turbopack\v16.2.10\00000001.sst
+    4: The system cannot find the path specified. (os error 3)
+
+-----
+[1m[31mFATAL[39m[0m: An unexpected Turbopack error occurred. A panic log has been written to 
+C:\Users\bhakt\AppData\Local\Temp\next-panic-ab05bd245622f9f1322dc4ea74cbc5df.log.
+
+To help make Turbopack better, report this error by ]8;;https://bugs.nextjs.org/search?category=turbopack-error-report
+&title=Turbopack%20Error%3A%20Failed%20to%20restore%20task%20data%20%28corrupted%20database%20or%20bug%29%3A%20Meta%20f
+or%20TaskId%20620%29&body=Turbopack%20version%3A%20%60v16.2.10%60%0ANext.js%20version%3A%20%600.0.0%60%0A%0AError%20mes
+sage%3A%0A%60%60%60%0AFailed%20to%20restore%20task%20data%20%28corrupted%20database%20or%20bug%29%3A%20Meta%20for%20Tas
+kId%20620%29%0A%0ADebug%20info%3A%0A-%20Execution%20of%20get_written_endpoint_with_issues_operation%20failed%0A-%20Fail
+ed%20to%20restore%20task%20data%20%28corrupted%20database%20or%20bug%29%3A%20Meta%20for%20TaskId%20620%29%0A%20%20%0A%2
+0%20Caused%20by%3A%0A%20%20%20%20%20%200%3A%20Looking%20up%20task%20storage%20for%20TaskId%20620%20from%20database%20fa
+iled%0A%20%20%20%20%20%201%3A%20Unable%20to%20open%20static%20sorted%20file%20referenced%20from%2000000007.meta%0A%20%2
+0%20%20%20%202%3A%20Unable%20to%20open%20static%20sorted%20file%2000000001.sst%0A%20%20%20%20%20%203%3A%20Failed%20to%2
+0open%20SST%20file%20E%3A%5CWebsite%5COneFrame%5C.next%5Cdev%5Ccache%2Fturbopack%5Cv16.2.10%5C00000001.sst%0A%20%20%20%
+20%20%204%3A%20The%20system%20cannot%20find%20the%20path%20specified.%20%28os%20error%203%29%0A%60%60%60&labels=Turbopa
+ck,Turbopack%20Panic%20Backtrace\clicking here.]8;;\
+-----
+
+Γ¿» Error [TurbopackInternalError]: Failed to restore task data (corrupted database or bug): Meta for TaskId 620)
+
+Debug info:
+- Execution of get_written_endpoint_with_issues_operation failed
+- Failed to restore task data (corrupted database or bug): Meta for TaskId 620)
+  
+  Caused by:
+      0: Looking up task storage for TaskId 620 from database failed
+      1: Unable to open static sorted file referenced from 00000007.meta
+      2: Unable to open static sorted file 00000001.sst
+      3: Failed to open SST file E:\Website\OneFrame\.next\dev\cache/turbopack\v16.2.10\00000001.sst
+      4: The system cannot find the path specified. (os error 3)
+    at <unknown> (TurbopackInternalError: Failed to restore task data (corrupted database or bug): Meta for TaskId 
+620)) {
+  location: 'turbopack\\crates\\turbo-tasks-backend\\src\\backend\\operation\\mod.rs:197:17'
+}
+Error: ENOENT: no such file or directory, open 
+'E:\Website\OneFrame\.next\dev\server\app\admin\page\build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'E:\\Website\\OneFrame\\.next\\dev\\server\\app\\admin\\page\\build-manifest.json'
+}
+Γ¿» Error [TurbopackInternalError]: Failed to restore task data (corrupted database or bug): Meta for TaskId 620)
+
+Debug info:
+- Execution of get_written_endpoint_with_issues_operation failed
+- Failed to restore task data (corrupted database or bug): Meta for TaskId 620)
+  
+  Caused by:
+      0: Looking up task storage for TaskId 620 from database failed
+      1: Unable to open static sorted file referenced from 00000007.meta
+      2: Unable to open static sorted file 00000001.sst
+      3: Failed to open SST file E:\Website\OneFrame\.next\dev\cache/turbopack\v16.2.10\00000001.sst
+      4: The system cannot find the path specified. (os error 3)
+    at <unknown> (TurbopackInternalError: Failed to restore task data (corrupted database or bug): Meta for TaskId 
+620)) {
+  location: 'turbopack\\crates\\turbo-tasks-backend\\src\\backend\\operation\\mod.rs:197:17'
+}
+Error [TurbopackInternalError]: Failed to restore task data (corrupted database or bug): Meta for TaskId 620)
+
+Debug info:
+- Execution of get_written_endpoint_with_issues_operation failed
+- Failed to restore task data (corrupted database or bug): Meta for TaskId 620)
+  
+  Caused by:
+      0: Looking up task storage for TaskId 620 from database failed
+      1: Unable to open static sorted file referenced from 00000007.meta
+      2: Unable to open static sorted file 00000001.sst
+      3: Failed to open SST file E:\Website\OneFrame\.next\dev\cache/turbopack\v16.2.10\00000001.sst
+      4: The system cannot find the path specified. (os error 3)
+    at <unknown> (TurbopackInternalError: Failed to restore task data (corrupted database or bug): Meta for TaskId 
+620)) {
+  location: 'turbopack\\crates\\turbo-tasks-backend\\src\\backend\\operation\\mod.rs:197:17'
+}
+Persisting failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Persisting failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Persisting failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Γ¿» Error: ENOENT: no such file or directory, open 
+'E:\Website\OneFrame\.next\dev\server\app\admin\page\build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'E:\\Website\\OneFrame\\.next\\dev\\server\\app\\admin\\page\\build-manifest.json'
+}
+
+-----
+[1m[31mFATAL[39m[0m: An unexpected Turbopack error occurred. A panic log has been written to 
+C:\Users\bhakt\AppData\Local\Temp\next-panic-ab05bd245622f9f1322dc4ea74cbc5df.log.
+
+To help make Turbopack better, report this error by ]8;;https://bugs.nextjs.org/search?category=turbopack-error-report
+&title=Turbopack%20Error%3A%20Failed%20to%20restore%20task%20data%20%28corrupted%20database%20or%20bug%29%3A%20Meta%20f
+or%20TaskId%20620%29&body=Turbopack%20version%3A%20%60v16.2.10%60%0ANext.js%20version%3A%20%600.0.0%60%0A%0AError%20mes
+sage%3A%0A%60%60%60%0AFailed%20to%20restore%20task%20data%20%28corrupted%20database%20or%20bug%29%3A%20Meta%20for%20Tas
+kId%20620%29%0A%0ADebug%20info%3A%0A-%20Execution%20of%20get_written_endpoint_with_issues_operation%20failed%0A-%20Fail
+ed%20to%20restore%20task%20data%20%28corrupted%20database%20or%20bug%29%3A%20Meta%20for%20TaskId%20620%29%0A%20%20%0A%2
+0%20Caused%20by%3A%0A%20%20%20%20%20%200%3A%20Looking%20up%20task%20storage%20for%20TaskId%20620%20from%20database%20fa
+iled%0A%20%20%20%20%20%201%3A%20Unable%20to%20open%20static%20sorted%20file%20referenced%20from%2000000007.meta%0A%20%2
+0%20%20%20%202%3A%20Unable%20to%20open%20static%20sorted%20file%2000000001.sst%0A%20%20%20%20%20%203%3A%20Failed%20to%2
+0open%20SST%20file%20E%3A%5CWebsite%5COneFrame%5C.next%5Cdev%5Ccache%2Fturbopack%5Cv16.2.10%5C00000001.sst%0A%20%20%20%
+20%20%204%3A%20The%20system%20cannot%20find%20the%20path%20specified.%20%28os%20error%203%29%0A%60%60%60&labels=Turbopa
+ck,Turbopack%20Panic%20Backtrace\clicking here.]8;;\
+-----
+
+Γ¿» Error [TurbopackInternalError]: Failed to restore task data (corrupted database or bug): Meta for TaskId 620)
+
+Debug info:
+- Execution of get_written_endpoint_with_issues_operation failed
+- Failed to restore task data (corrupted database or bug): Meta for TaskId 620)
+  
+  Caused by:
+      0: Looking up task storage for TaskId 620 from database failed
+      1: Unable to open static sorted file referenced from 00000007.meta
+      2: Unable to open static sorted file 00000001.sst
+      3: Failed to open SST file E:\Website\OneFrame\.next\dev\cache/turbopack\v16.2.10\00000001.sst
+      4: The system cannot find the path specified. (os error 3)
+    at <unknown> (TurbopackInternalError: Failed to restore task data (corrupted database or bug): Meta for TaskId 
+620)) {
+  location: 'turbopack\\crates\\turbo-tasks-backend\\src\\backend\\operation\\mod.rs:197:17'
+}
+Error: ENOENT: no such file or directory, open 
+'E:\Website\OneFrame\.next\dev\server\app\admin\page\build-manifest.json'
+    at ignore-listed frames {
+  errno: -4058,
+  code: 'ENOENT',
+  syscall: 'open',
+  path: 'E:\\Website\\OneFrame\\.next\\dev\\server\\app\\admin\\page\\build-manifest.json'
+}
+Γ¿» Error [TurbopackInternalError]: Failed to restore task data (corrupted database or bug): Meta for TaskId 620)
+
+Debug info:
+- Execution of get_written_endpoint_with_issues_operation failed
+- Failed to restore task data (corrupted database or bug): Meta for TaskId 620)
+  
+  Caused by:
+      0: Looking up task storage for TaskId 620 from database failed
+      1: Unable to open static sorted file referenced from 00000007.meta
+      2: Unable to open static sorted file 00000001.sst
+      3: Failed to open SST file E:\Website\OneFrame\.next\dev\cache/turbopack\v16.2.10\00000001.sst
+      4: The system cannot find the path specified. (os error 3)
+    at <unknown> (TurbopackInternalError: Failed to restore task data (corrupted database or bug): Meta for TaskId 
+620)) {
+  location: 'turbopack\\crates\\turbo-tasks-backend\\src\\backend\\operation\\mod.rs:197:17'
+}
+Error [TurbopackInternalError]: Failed to restore task data (corrupted database or bug): Meta for TaskId 620)
+
+Debug info:
+- Execution of get_written_endpoint_with_issues_operation failed
+- Failed to restore task data (corrupted database or bug): Meta for TaskId 620)
+  
+  Caused by:
+      0: Looking up task storage for TaskId 620 from database failed
+      1: Unable to open static sorted file referenced from 00000007.meta
+      2: Unable to open static sorted file 00000001.sst
+      3: Failed to open SST file E:\Website\OneFrame\.next\dev\cache/turbopack\v16.2.10\00000001.sst
+      4: The system cannot find the path specified. (os error 3)
+    at <unknown> (TurbopackInternalError: Failed to restore task data (corrupted database or bug): Meta for TaskId 
+620)) {
+  location: 'turbopack\\crates\\turbo-tasks-backend\\src\\backend\\operation\\mod.rs:197:17'
+}
+Persisting failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Persisting failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Persisting failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)
+Compaction failed: Another write batch or compaction is already active (Only a single write operations is allowed at a 
+time)

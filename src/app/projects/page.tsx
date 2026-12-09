@@ -1,16 +1,38 @@
 import { prisma } from "@/auth";
 import { Suspense } from "react";
 import ProjectsClient from "./ProjectsClient";
+import type { Metadata } from "next";
 
 export const revalidate = 60;
 
-export const metadata = {
-  title: "Project Vault | OneFrame Studios",
-  description: "Explore our curated selection of high-end visual masterpieces cut by the OneFrame Studios editing team.",
+export const metadata: Metadata = {
+  title: "Project Vault | Video Editing Portfolio - OneFrame Studios",
+  description: "Explore our curated portfolio of high-end video editing projects: gaming montages, cinematic films, commercials, music videos, and VFX showcases by OneFrame Studios editors.",
+  keywords: [
+    "video editing portfolio", "gaming montages", "cinematic projects", "commercial editing",
+    "music video editing", "vfx showcase", "editor portfolio", "post production work",
+    "video editing examples", "creative video projects"
+  ],
   openGraph: {
     title: "Project Vault | OneFrame Studios",
-    description: "Explore our curated selection of high-end visual masterpieces.",
-    images: [{ url: "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&q=80&w=1200" }],
+    description: "Explore our curated selection of high-end visual masterpieces cut by the OneFrame Studios editing team.",
+    url: "https://oneframestudios.com/projects",
+    siteName: "OneFrame Studios",
+    type: "website",
+    images: [
+      {
+        url: "https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&q=80&w=1200",
+        width: 1200,
+        height: 630,
+        alt: "OneFrame Studios Project Portfolio"
+      }
+    ]
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Project Vault | OneFrame Studios",
+    description: "Explore our curated portfolio of high-end video editing projects.",
+    images: ["https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&q=80&w=1200"]
   }
 };
 
@@ -56,8 +78,36 @@ export default async function ProjectsPage() {
     console.error("Failed to fetch projects:", e);
   }
 
+  // Structured data for ItemList (Project Portfolio)
+  const projectListSchema = {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    "name": "OneFrame Studios Project Portfolio",
+    "description": "Curated portfolio of high-end video editing projects",
+    "numberOfItems": projects.length,
+    "itemListElement": projects.map((project, index) => ({
+      "@type": "ListItem",
+      "position": index + 1,
+      "item": {
+        "@type": "CreativeWork",
+        "name": project.title,
+        "description": `${project.category} project by OneFrame Studios`,
+        "url": `https://oneframestudios.com/projects/${project.id}`,
+        "image": project.thumbnailUrl,
+        "author": project.editor ? {
+          "@type": "Person",
+          "name": project.editor.name
+        } : undefined
+      }
+    }))
+  };
+
   return (
     <Suspense fallback={<div className="min-h-screen bg-[#030303] flex items-center justify-center"><div className="text-gray-400">Loading projects...</div></div>}>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(projectListSchema) }}
+      />
       <ProjectsClientWrapper projects={projects} />
     </Suspense>
   );

@@ -73,6 +73,9 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           scope: "identify email guilds guilds.members.read",
         },
       },
+      // Fix for "unexpected iss" error - Discord returns iss=https://discord.com
+      // but NextAuth v5 expects https://authjs.dev by default
+      issuer: "https://discord.com",
     }),
   ],
   callbacks: {

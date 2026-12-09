@@ -1,12 +1,13 @@
 import { prisma } from "@/auth";
 import { notFound } from "next/navigation";
 import MemberPortfolioClient from "./MemberPortfolioClient";
+import type { Metadata } from "next";
 
 export const revalidate = 60;
 
 type Props = { params: Promise<{ slug: string }> };
 
-export async function generateMetadata({ params }: Props) {
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   try {
     const member = await prisma.editor.findUnique({

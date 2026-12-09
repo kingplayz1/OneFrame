@@ -37,7 +37,7 @@ export default function ContactsAdminClient({ initialContacts }: { initialContac
   );
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Are you sure you want to delete this transmission?")) return;
+    if (!confirm("Are you sure you want to delete this inquiry?")) return;
     try {
       await fetch("/api/admin/contacts", {
         method: "DELETE",
@@ -100,9 +100,9 @@ export default function ContactsAdminClient({ initialContacts }: { initialContac
       <div className="mb-8 flex justify-between items-end">
         <div>
           <h1 className="text-3xl font-black uppercase tracking-tighter mb-2 text-white flex items-center gap-3">
-            <Mail className="text-[#007fd4]" /> Transmissions
+            <Mail className="text-[#007fd4]" /> Inquiries
           </h1>
-          <p className="text-gray-400 font-light text-sm">Secure Communications & Client Intake</p>
+          <p className="text-gray-400 font-light text-sm">Client Communications & Intake</p>
         </div>
         <div className="flex gap-4">
           <div className="relative">
@@ -127,7 +127,7 @@ export default function ContactsAdminClient({ initialContacts }: { initialContac
           </div>
           <div className="flex-1 overflow-y-auto custom-scrollbar">
             {filteredContacts.length === 0 && (
-               <div className="p-8 text-center text-gray-500 italic text-sm">No transmissions found.</div>
+               <div className="p-8 text-center text-gray-500 italic text-sm">No inquiries found.</div>
             )}
             {filteredContacts.map((contact) => (
               <div 
@@ -185,7 +185,7 @@ export default function ContactsAdminClient({ initialContacts }: { initialContac
                       {activeContact.name.charAt(0)}
                     </div>
                     <div>
-                      <h2 className="text-xl font-bold text-white mb-1">New Transmission</h2>
+                      <h2 className="text-xl font-bold text-white mb-1">New Inquiry</h2>
                       <div className="flex items-center gap-3 text-sm">
                         <span className="text-gray-300 font-medium">{activeContact.name}</span>
                         <span className="text-gray-600">&lt;{activeContact.email}&gt;</span>
@@ -283,7 +283,7 @@ export default function ContactsAdminClient({ initialContacts }: { initialContac
                            <div className="max-w-2xl mx-auto bg-white border border-gray-200 shadow-sm p-8 rounded">
                              <div className="mb-6 border-b border-gray-100 pb-4">
                                <img src="/logo.png" alt="OneFrame Logo" className="h-6 mb-4 opacity-50" />
-                               <p className="text-xs text-gray-400 uppercase tracking-widest font-bold">Secure Transmission</p>
+                               <p className="text-xs text-gray-400 uppercase tracking-widest font-bold">Secure Inquiry</p>
                              </div>
                              <div className="whitespace-pre-wrap text-[15px] font-sans text-gray-800 ql-editor" dangerouslySetInnerHTML={{ __html: replyText || '<span class="text-gray-300 italic">No content to preview...</span>' }}>
                              </div>
@@ -303,7 +303,7 @@ export default function ContactsAdminClient({ initialContacts }: { initialContac
                           disabled={isSending || !replyText.trim()}
                           className="flex items-center gap-2 bg-white text-black hover:bg-[#007fd4] hover:text-white px-6 py-2 rounded-lg text-xs font-black uppercase tracking-widest transition-colors disabled:opacity-50"
                         >
-                          {isSending ? "Transmitting..." : "Send"} <Send size={14} />
+                          {isSending ? "Sending..." : "Send"} <Send size={14} />
                         </button>
                       </div>
                     </motion.div>
@@ -315,7 +315,7 @@ export default function ContactsAdminClient({ initialContacts }: { initialContac
           ) : (
             <div className="flex-1 flex flex-col items-center justify-center text-gray-500">
               <Mail size={48} className="mb-4 opacity-20" />
-              <p className="uppercase tracking-widest text-sm font-bold">Select a transmission to decrypt</p>
+              <p className="uppercase tracking-widest text-sm font-bold">Select an inquiry to view</p>
             </div>
           )}
         </div>

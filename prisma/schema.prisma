@@ -63,38 +63,87 @@ model VerificationToken {
 // Custom Studio Models
 
 model Project {
-  id           String   @id @default(auto()) @map("_id") @db.ObjectId
-  title        String
-  description  String?
-  category     String   // Music Video, Commercial, Short Film
-  videoUrl     String?  // YouTube/Vimeo link
-  thumbnailUrl String?
-  status       String   @default("PUBLISHED")
-  editorId     String?  @db.ObjectId
-  editor       Editor?  @relation(fields: [editorId], references: [id])
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id             String   @id @default(auto()) @map("_id") @db.ObjectId
+  title          String
+  description    String?
+  category       String   // Music Video, Commercial, Short Film
+  videoUrl       String?  // YouTube/Vimeo link
+  thumbnailUrl   String?
+  status         String   @default("PUBLISHED")
+  editorId       String?  @db.ObjectId
+  editor         Editor?  @relation(fields: [editorId], references: [id])
+
+  // Financial
+  budget         Float?    // Total project budget
+  spent          Float?    @default(0)
+  currency       String      @default("USD")
+
+  // Pipeline
+  stage          String      @default("INQUIRY")  // INQUIRY, QUOTING, PRE_PROD, PRODUCTION, POST_PROD, DELIVERY, ARCHIVED
+  probability    Int?        // 0-100 for weighted pipeline
+  expectedCloseDate DateTime?
+
+  // Tracking
+  clientId       String?     @db.ObjectId  // Link to CRM Client
+  client         Client?     @relation(fields: [clientId], references: [id])
+  timeline       Json?       // Milestone array: {name, date, status, assignee}
+  tags           String[]    // Custom tags for filtering
+
+  // Inverse relations
+  timelineEvents TimelineEvent[]
+  timeEntries    TimeEntry[]
+  invoices       Invoice[]
+  expenses       Expense[]
+  mediaAssets    MediaAsset[]
+
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime? @default(now()) @updatedAt
 }
 
 model Editor {
-  id           String   @id @default(auto()) @map("_id") @db.ObjectId
-  name         String
-  slug         String   @unique // URL-friendly ID e.g. "kingplayz"
-  role         String
-  bio          String?  // Long-form bio text
-  software     String[] // e.g., ["Premiere Pro", "DaVinci Resolve"]
-  specialties  String[] // e.g., ["Color Grading", "VFX"]
-  imageUrl     String?
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  name          String
+  slug          String   @unique // URL-friendly ID e.g. "kingplayz"
+  role          String
+  bio           String?  // Long-form bio text
+  software      String[] // e.g., ["Premiere Pro", "DaVinci Resolve"]
+  specialties   String[] // e.g., ["Color Grading", "VFX"]
+  imageUrl      String?
   coverImageUrl String? // Hero banner for portfolio page
-  showreelUrl  String?
-  instagramUrl String?
-  youtubeUrl   String?
-  twitterUrl   String?
-  yearsExp     Int?     // Years of experience
-  projectCount Int?     // Number of projects completed
-  location     String?  // e.g., "Los Angeles, CA"
-  projects     Project[]
-  createdAt    DateTime @default(now())
+  showreelUrl   String?
+  instagramUrl  String?
+  youtubeUrl    String?
+  twitterUrl    String?
+  yearsExp      Int?     // Years of experience
+  projectCount  Int?     // Number of projects completed
+  location      String?  // e.g., "Los Angeles, CA"
+  projects      Project[]
+  timeEntries   TimeEntry[]
+
+  // Employment
+  employmentType String    @default("FREELANCE")  // FREELANCE, FULL_TIME, PART_TIME, CONTRACT
+  hourlyRate     Float?  // Internal cost rate
+  dayRate        Float?  // Client billing rate
+  startDate      DateTime?
+  endDate        DateTime?
+
+  // Availability
+  capacityPercent Int       @default(100)  // % available for booking
+  timezone        String?   @default("UTC")
+  calendarSyncUrl String?   // CalDAV/Google Calendar webcal URL
+
+  // Skills (expand existing)
+  certifications  String[]  // e.g., "DaVinci Certified"
+  languages       String[]  // Spoken languages
+
+  // Inverse relations
+  assignedClients Client[]
+  timelineEvents  TimelineEvent[]
+  expenses        Expense[]
+  mediaAssets     MediaAsset[]
+
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime? @default(now()) @updatedAt
 }
 
 model TimelineEvent {
@@ -102,7 +151,16 @@ model TimelineEvent {
   year        String
   title       String
   description String
+  type        String      @default("MILESTONE")  // MILESTONE, RELEASE, AWARD, PARTNERSHIP, HIRE, METRIC
+  projectId   String?     @db.ObjectId
+  project     Project?    @relation(fields: [projectId], references: [id])
+  editorId    String?     @db.ObjectId
+  editor      Editor?     @relation(fields: [editorId], references: [id])
+  metrics     Json?       // {views: 10000, revenue: 50000}
+  mediaUrls   String[]    // Screenshots, press links
+  isPublic    Boolean     @default(false)  // Show on public About page
   createdAt   DateTime @default(now())
+  updatedAt   DateTime? @default(now()) @updatedAt
 }
 
 model ContactSubmission {
@@ -130,4 +188,236 @@ model SiteConfig {
   adminDiscordIds String? // Comma-separated list of allowed Admin Discord User IDs
 
   @@map("site_configs")
+}
+
+// URL Slug & Redirect Management Models
+model UrlSlug {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  slug      String   @unique
+  entityType String  // Product, Blog, Page, Category, Editor, Project
+  entityId  String   @db.ObjectId
+  status    String   @default("active") // active, archived
+  createdAt DateTime @default(now())
+  updatedAt DateTime? @default(now()) @updatedAt
+
+  // SEO fields
+  seoTitle      String?
+  seoDescription String?
+  seoKeywords   String?
+  ogImage       String?
+  ogType        String   @default("website")  // website, article, profile, etc.
+  twitterCard   String   @default("summary_large_image")  // summary, summary_large_image, player, etc.
+  canonicalUrl  String?
+  robots        String   @default("index, follow")  // index, follow, noindex, nofollow
+
+  @@map("url_slugs")
+}
+
+model UrlRedirect {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  oldSlug      String   @unique
+  newSlug      String
+  redirectType Int      @default(301) // 301, 302, 307
+  status       String   @default("active") // active, archived
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@map("url_redirects")
+}
+
+// TimeEntry model for timesheet tracking
+model TimeEntry {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  editorId  String   @db.ObjectId
+  editor    Editor   @relation(fields: [editorId], references: [id])
+  projectId String?  @db.ObjectId
+  project   Project? @relation(fields: [projectId], references: [id])
+  date      DateTime
+  hours     Float
+  type      String   // PRODUCTION, POST, MEETING, REVISION, ADMIN
+  billable  Boolean  @default(true)
+  notes     String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@map("time_entries")
+}
+
+// Client model for CRM
+model Client {
+  id            String   @id @default(auto()) @map("_id") @db.ObjectId
+  name          String
+  company       String?
+  email         String   @unique
+  phone         String?
+  website       String?
+  status        String   @default("LEAD")  // LEAD, QUALIFIED, ACTIVE, PAST, ARCHIVED
+  source        String?  // REFERRAL, INBOUND, OUTBOUND, SOCIAL, EVENT
+  assignedToId  String?  @db.ObjectId      // Editor/Account Manager
+  assignedTo    Editor?  @relation(fields: [assignedToId], references: [id])
+  tags          String[]
+  notes         String?
+  // Financial
+  lifetimeValue Float   @default(0)
+  totalProjects Int       @default(0)
+  // Address
+  address       String?
+  city          String?
+  state         String?
+  country       String?
+  // Relations
+  interactions  ClientInteraction[]
+  invoices      Invoice[]
+  payments      Payment[]
+  projects      Project[]
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime? @default(now()) @updatedAt
+
+  @@map("clients")
+}
+
+model ClientInteraction {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  clientId  String   @db.ObjectId
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  type      String   // EMAIL, CALL, MEETING, NOTE, PROPOSAL_SENT, CONTRACT_SIGNED
+  subject   String
+  content   String
+  date      DateTime @default(now())
+  createdById String @db.ObjectId  // Editor who logged it
+  createdAt DateTime @default(now())
+  updatedAt DateTime @default(now()) @updatedAt
+
+  @@map("client_interactions")
+}
+
+// Finance models
+model Invoice {
+  id          String       @id @default(auto()) @map("_id") @db.ObjectId
+  number      String       @unique  // INV-2024-001
+  clientId    String       @db.ObjectId
+  client      Client       @relation(fields: [clientId], references: [id])
+  projectId   String?      @db.ObjectId
+  project     Project?     @relation(fields: [projectId], references: [id])
+  status      String       @default("DRAFT")  // DRAFT, SENT, VIEWED, PAID, OVERDUE, CANCELLED
+  currency    String       @default("USD")
+  subtotal    Float
+  tax         Float      @default(0)
+  total       Float
+  issueDate   DateTime
+  dueDate     DateTime
+  paidDate    DateTime?
+  notes       String?
+  items       Json         // [{description, quantity, unitPrice, total}]
+  payments    Payment[]
+  createdAt   DateTime     @default(now())
+  updatedAt   DateTime?    @default(now()) @updatedAt
+
+  @@map("invoices")
+}
+
+model Payment {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  invoiceId   String?  @db.ObjectId
+  invoice     Invoice? @relation(fields: [invoiceId], references: [id])
+  clientId    String   @db.ObjectId
+  client      Client   @relation(fields: [clientId], references: [id])
+  amount      Float
+  currency    String   @default("USD")
+  method      String   // BANK_TRANSFER, PAYPAL, STRIPE, CASH, CHECK, OTHER
+  reference   String?  // Transaction ID
+  date        DateTime @default(now())
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
+
+  @@map("payments")
+}
+
+model Expense {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  projectId   String?  @db.ObjectId
+  project     Project? @relation(fields: [projectId], references: [id])
+  editorId    String?  @db.ObjectId
+  editor      Editor?  @relation(fields: [editorId], references: [id])
+  category    String   // SOFTWARE, HARDWARE, TRAVEL, MEALS, CONTRACTOR, MARKETING, OTHER
+  vendor      String?
+  amount      Float
+  currency    String   @default("USD")
+  date        DateTime
+  receiptUrl  String?
+  billable    Boolean  @default(false)
+  notes       String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
+
+  @@map("expenses")
+}
+
+// Media Asset model
+model MediaAsset {
+  id           String   @id @default(auto()) @map("_id") @db.ObjectId
+  projectId    String?  @db.ObjectId
+  project      Project? @relation(fields: [projectId], references: [id])
+  editorId     String   @db.ObjectId
+  editor       Editor   @relation(fields: [editorId], references: [id])
+  filename     String
+  originalName String
+  mimeType     String   // video/mp4, image/png, application/pdf
+  size         Int      // bytes
+  url          String   // Vercel Blob / S3 / local
+  thumbnailUrl String?
+  type         String   // RAW, EDIT, EXPORT, DELIVERABLE, REFERENCE, CONTRACT, OTHER
+  status       String   @default("UPLOADED")  // UPLOADED, PROCESSING, READY, ARCHIVED
+  tags         String[]
+  metadata     Json?    // {duration, resolution, codec, fps}
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @default(now()) @updatedAt
+
+  @@map("media_assets")
+}
+
+// Content Block model for page builder
+model ContentBlock {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  key         String   @unique  // "hero.about", "footer.contact", "services.list"
+  page        String   // "home", "about", "services", "contact", "global"
+  type        String   // RICH_TEXT, MARKDOWN, IMAGE, VIDEO, GALLERY, JSON, COMPONENT
+  content     Json     // Structured content per type
+  locale      String   @default("en")
+  status      String   @default("DRAFT")  // DRAFT, PUBLISHED, ARCHIVED
+  version     Int      @default(1)
+  publishedAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
+
+  @@map("content_blocks")
+}
+
+// SitemapEntry model for SEO
+model SitemapEntry {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  url         String   @unique
+  changeFreq  String   @default("weekly")  // always, hourly, daily, weekly, monthly, yearly, never
+  priority    Float    @default(0.5)
+  lastMod     DateTime
+  status      String   @default("active")
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
+
+  @@map("sitemap_entries")
+}
+
+// Workflow model for automation
+model Workflow {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String
+  trigger     String   // PROJECT_STAGE_CHANGED, INVOICE_OVERDUE, LEAD_CREATED, TIME_ENTRY_LOGGED
+  conditions  Json     // {field, operator, value}[]
+  actions     Json     // [{type: "EMAIL"|"WEBHOOK"|"CREATE_TASK"|"UPDATE_FIELD", config}]
+  enabled     Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
+
+  @@map("workflows")
 }
