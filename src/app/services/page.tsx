@@ -8,7 +8,9 @@ export const metadata: Metadata = {
     "video editing services", "gaming video editing", "cinematic editing", "color grading services",
     "vfx services", "motion graphics", "stream highlights", "youtube video editing",
     "instagram reels editing", "tiktok video editing", "post production services",
-    "broadcast finishing", "pipeline architecture"
+    "broadcast finishing", "pipeline architecture",
+    "video editor", "colorist", "vfx artist", "motion designer",
+    "creative team", "professional editors", "studio team"
   ],
   openGraph: {
     title: "Video Editing Services | OneFrame Studios",

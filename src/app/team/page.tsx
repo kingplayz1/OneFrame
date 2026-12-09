@@ -10,7 +10,10 @@ export const metadata: Metadata = {
   keywords: [
     "video editing team", "meet the editors", "post production artists", "vfx artists",
     "color grading experts", "motion graphics designers", "creative video team",
-    "oneframe studios roster", "video production crew", "hire video editors"
+    "oneframe studios roster", "video production crew", "hire video editors",
+    "video editor", "colorist", "vfx artist", "motion designer",
+    "creative team", "professional editors", "studio team",
+    "editing professionals", "color grading artist", "VFX specialist"
   ],
   openGraph: {
     title: "Our Team | OneFrame Studios",

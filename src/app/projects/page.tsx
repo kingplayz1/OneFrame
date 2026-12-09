@@ -11,7 +11,10 @@ export const metadata: Metadata = {
   keywords: [
     "video editing portfolio", "gaming montages", "cinematic projects", "commercial editing",
     "music video editing", "vfx showcase", "editor portfolio", "post production work",
-    "video editing examples", "creative video projects"
+    "video editing examples", "creative video projects",
+    "video editor", "colorist", "vfx artist", "motion designer",
+    "creative team", "professional editors", "studio team",
+    "editing professionals", "color grading artist", "VFX specialist"
   ],
   openGraph: {
     title: "Project Vault | OneFrame Studios",
