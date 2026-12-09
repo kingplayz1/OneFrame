@@ -62,6 +62,10 @@ const services = [
 
 const clients = ["Minecraft", "Valorant", "Fortnite", "GTA V", "Call of Duty", "Warzone", "Apex Legends", "Roblox", "FIFA", "Rocket League"];
 
+/* ── Hero text elements for SEO text-to-HTML ratio ── */
+const heroHeadline = "Award-Winning Video Editing & Post-Production Studio";
+const heroTagline = "Crafting cinematic visual experiences that captivate and inspire. Specialists in gaming edits, color grading, VFX, cinematic montages, music videos, and social media content.";
+
 function cleanUrl(url: string | null): string {
   if (!url) return "";
   let cleaned = url.trim();

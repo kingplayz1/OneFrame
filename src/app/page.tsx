@@ -6,12 +6,15 @@ export const revalidate = 60;
 
 export const metadata: Metadata = {
   title: "OneFrame Studios | Every story, down to the last frame.",
-  description: "Award-winning video editing, VFX, and color grading studio crafting cinematic visual experiences. Gaming edits, cinematic montages, stream highlights, motion graphics, and thumbnails for YouTube, Instagram, TikTok.",
+  description: "Award-winning video editing, VFX, and color grading studio crafting cinematic visual experiences that captivate and inspire. Gaming edits, cinematic montages, stream highlights, motion graphics, and thumbnails for YouTube, Instagram, TikTok. Professional video editing services for commercials, music videos, short films, and post-production projects.",
   keywords: [
     "video editing", "vfx", "color grading", "cinematic", "commercials",
     "music videos", "short films", "post-production", "gaming edits",
     "youtube editing", "instagram reels", "tiktok editing", "stream highlights",
-    "motion graphics", "thumbnails", "video production"
+    "motion graphics", "thumbnails", "video production",
+    "award-winning video editing", "cinematic visual experiences",
+    "professional video editing services", "post-production studio",
+    "creative video content", "motion graphics studio"
   ],
   authors: [{ name: "OneFrame Studios" }],
   creator: "OneFrame Studios",
