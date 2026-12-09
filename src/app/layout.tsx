@@ -7,6 +7,10 @@ import CustomCursor from "@/components/CustomCursor";
 import SoundEffects from "@/components/SoundEffects";
 import { Analytics } from "@vercel/analytics/next";
 
+// Google Analytics 4 - monitoring your website traffic
+// Uncomment and add your G-ID below to enable GA4 tracking
+// const gaId = "G-XXXXXXXXXX";  // Replace with your Google Analytics 4 ID
+
 const inter = Inter({ subsets: ["latin"] });
 <meta name="google-site-verification" content="3hcB_St31vIyFPyaI85QgHUHpd3VZu0Mjt880Rvqkio" />
 export const metadata: Metadata = {
