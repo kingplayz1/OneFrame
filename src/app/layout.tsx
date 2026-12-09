@@ -8,7 +8,7 @@ import SoundEffects from "@/components/SoundEffects";
 import { Analytics } from "@vercel/analytics/next";
 
 const inter = Inter({ subsets: ["latin"] });
-
+<meta name="google-site-verification" content="3hcB_St31vIyFPyaI85QgHUHpd3VZu0Mjt880Rvqkio" />
 export const metadata: Metadata = {
   title: {
     default: "OneFrame Studios | Every story, down to the last frame.",
@@ -104,6 +104,7 @@ export default function RootLayout({
     <html lang="en" className="scroll-smooth">
       <head>
         <meta name="google-site-verification" content="googlec7ddfc15275a4757" />
+        <meta name="google-site-verification" content="3hcB_St31vIyFPyaI85QgHUHpd3VZu0Mjt880Rvqkio" />
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema) }}
