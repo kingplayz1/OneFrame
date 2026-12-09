@@ -55,7 +55,7 @@ export const metadata: Metadata = {
     }
   },
   verification: {
-    google: "googlec7ddfc15275a4757"
+    google: "c7ddfc15275a4757"
   }
 };
 
