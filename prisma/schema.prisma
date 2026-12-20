@@ -89,6 +89,10 @@ model Project {
   timeline       Json?       // Milestone array: {name, date, status, assignee}
   tags           String[]    // Custom tags for filtering
 
+  // Order relation
+  orderId        String?     @db.ObjectId
+  order          Order?      @relation(fields: [orderId], references: [id])
+
   // Inverse relations
   timelineEvents TimelineEvent[]
   timeEntries    TimeEntry[]
@@ -104,7 +108,7 @@ model Editor {
   id            String   @id @default(auto()) @map("_id") @db.ObjectId
   name          String
   slug          String   @unique // URL-friendly ID e.g. "kingplayz"
-  role          String
+  role          String    @default("FREELANCE")
   bio           String?  // Long-form bio text
   software      String[] // e.g., ["Premiere Pro", "DaVinci Resolve"]
   specialties   String[] // e.g., ["Color Grading", "VFX"]
@@ -118,7 +122,7 @@ model Editor {
   projectCount  Int?     // Number of projects completed
   location      String?  // e.g., "Los Angeles, CA"
   projects      Project[]
-  timeEntries   TimeEntry[]
+  timeEntries   TimeEntry__
 
   // Employment
   employmentType String    @default("FREELANCE")  // FREELANCE, FULL_TIME, PART_TIME, CONTRACT
@@ -135,6 +139,10 @@ model Editor {
   // Skills (expand existing)
   certifications  String[]  // e.g., "DaVinci Certified"
   languages       String[]  // Spoken languages
+
+  // Role assignment
+  roleId      String?  @db.ObjectId
+  role        Role?    @relation(fields: [roleId], references: [id])
 
   // Inverse relations
   assignedClients Client[]
@@ -191,6 +199,7 @@ model SiteConfig {
 }
 
 // URL Slug & Redirect Management Models
+
 model UrlSlug {
   id        String   @id @default(auto()) @map("_id") @db.ObjectId
   slug      String   @unique
@@ -225,7 +234,191 @@ model UrlRedirect {
   @@map("url_redirects")
 }
 
-// TimeEntry model for timesheet tracking
+// New: Order model
+
+model Order {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  orderNumber     String   @unique  // ORD-2024-001
+  clientId        String   @db.ObjectId
+  client          Client   @relation(fields: [clientId], references: [id])
+  serviceId       String?  @db.ObjectId
+  service         Service? @relation(fields: [serviceId], references: [id])
+  packageId       String?  @db.ObjectId
+  package         Package? @relation(fields: [packageId], references: [id])
+  customRequirements String?
+  referenceFiles  String[]
+  budget          Float?
+  status          String   @default("PENDING")  // PENDING, CONFIRMED, ADVANCE_PAID, PROCESSING, COMPLETED, CANCELLED, REFUNDED
+  paymentStatus   String   @default("UNPAID")   // UNPAID, ADVANCE, PARTIAL, PAID, REFUNDED
+  advanceAmount   Float?
+  advancePaidAt   DateTime?
+  expectedDelivery DateTime?
+  assignedEditorId String? @db.ObjectId
+  assignedEditor  Editor?  @relation(fields: [assignedEditorId], references: [id])
+  projectId       String?  @db.ObjectId
+  project         Project? @relation(fields: [projectId], references: [id])
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @default(now()) @updatedAt
+
+  @@map("orders")
+}
+
+// New: Service model
+
+model Service {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  name            String
+  slug            String   @unique
+  icon            String?
+  description     String?
+  shortDescription String?
+  startingPrice   Float
+  pricingType     String   @default("FIXED")  // FIXED, HOURLY, PER_MINUTE, CUSTOM
+  estimatedDelivery Int?   // in days
+  revisionsIncluded Int   @default(2)
+  category        String   // EDITING, DESIGN, THUMBNAIL, PACKAGE
+  featured        Boolean  @default(false)
+  visible         Boolean  @default(true)
+  displayOrder    Int      @default(0)
+  addOns          Json?    // [{name, price, description}]
+  packages        Package[]
+  orders          Order[]
+
+  @@map("services")
+}
+
+// New: Package model
+
+model Package {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  name            String
+  slug            String   @unique
+  description     String?
+  serviceId       String   @db.ObjectId
+  service         Service  @relation(fields: [serviceId], references: [id])
+  quantity        Int      // e.g., 10 shorts
+  unitPrice       Float    // price per unit
+  totalPrice      Float
+  discount        Float    @default(0)
+  includedServices String[] // Service IDs
+  bonusFeatures   String[]
+  expiresAt       DateTime?
+  featured        Boolean  @default(false)
+  visible         Boolean  @default(true)
+  orders          Order[]
+
+  @@map("packages")
+}
+
+// New: Task model
+
+model Task {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  title           String
+  description     String?
+  projectId       String?  @db.ObjectId
+  project         Project? @relation(fields: [projectId], references: [id])
+  orderId         String?  @db.ObjectId
+  order           Order?   @relation(fields: [orderId], references: [id])
+  assigneeId      String?  @db.ObjectId
+  assignee        Editor?  @relation(fields: [assigneeId], references: [id])
+  status          String   @default("TODO")  // TODO, IN_PROGRESS, REVIEW, DONE, BLOCKED
+  priority        String   @default("MEDIUM")  // LOW, MEDIUM, HIGH, URGENT
+  dueDate         DateTime?
+  completedAt     DateTime?
+  estimatedHours  Float?
+  actualHours     Float?
+  tags            String[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @default(now()) @updatedAt
+
+  @@map("tasks")
+}
+
+// New: Revision model
+
+model Revision {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  projectId       String   @db.ObjectId
+  project         Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  requesterId     String   @db.ObjectId  // Client or Editor
+  requesterType   String   // CLIENT, EDITOR
+  timestamp       Float?   // Video timestamp in seconds
+  description     String
+  status          String   @default("PENDING")  // PENDING, IN_PROGRESS, RESOLVED, REJECTED
+  response        String?
+  respondedById   String?  @db.ObjectId
+  respondedAt     DateTime?
+  attachments     String[]
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @default(now()) @updatedAt
+
+  @@map("revisions")
+}
+
+// New: Portfolio model
+
+model PortfolioItem {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  title           String
+  slug            String   @unique
+  thumbnailUrl    String
+  videoUrl        String?
+  beforeUrl       String?
+  afterUrl        String?
+  category        String
+  clientId        String?  @db.ObjectId
+  client          Client?  @relation(fields: [clientId], references: [id])
+  projectId       String?  @db.ObjectId
+  project         Project? @relation(fields: [projectId], references: [id])
+  description     String?
+  tools           String[]
+  clientName      String?
+  showClientName  Boolean  @default(false)
+  featured        Boolean  @default(false)
+  publishedAt     DateTime?
+  tags            String[]
+  displayOrder    Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @default(now()) @updatedAt
+
+  @@map("portfolio_items")
+}
+
+// New: Testimonial model
+
+model Testimonial {
+  id              String   @id @default(auto()) @map("_id") @db.ObjectId
+  clientId        String?  @db.ObjectId
+  client          Client?  @relation(fields: [clientId], references: [id])
+  clientName      String
+  clientPhoto     String?
+  review          String
+  rating          Int      @default(5)  // 1-5
+  projectId       String?  @db.ObjectId
+  project         Project? @relation(fields: [projectId], references: [id])
+  approved        Boolean  @default(false)
+  displayed       Boolean  @default(false)
+  displayOrder    Int      @default(0)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @default(now()) @updatedAt
+
+  @@map("testimonials")
+}
+
+// Role/Permission models
+
+model Role {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String   @unique  // OWNER, ADMIN, PROJECT_MANAGER, EDITOR, DESIGNER, SUPPORT
+  description String?
+  permissions Json     // {resource: {action: boolean}[]}
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
+
+  @@map("roles")
+}
+
 model TimeEntry {
   id        String   @id @default(auto()) @map("_id") @db.ObjectId
   editorId  String   @db.ObjectId
@@ -244,6 +437,7 @@ model TimeEntry {
 }
 
 // Client model for CRM
+
 model Client {
   id            String   @id @default(auto()) @map("_id") @db.ObjectId
   name          String
@@ -292,6 +486,7 @@ model ClientInteraction {
 }
 
 // Finance models
+
 model Invoice {
   id          String       @id @default(auto()) @map("_id") @db.ObjectId
   number      String       @unique  // INV-2024-001
@@ -355,6 +550,7 @@ model Expense {
 }
 
 // Media Asset model
+
 model MediaAsset {
   id           String   @id @default(auto()) @map("_id") @db.ObjectId
   projectId    String?  @db.ObjectId
@@ -378,6 +574,7 @@ model MediaAsset {
 }
 
 // Content Block model for page builder
+
 model ContentBlock {
   id          String   @id @default(auto()) @map("_id") @db.ObjectId
   key         String   @unique  // "hero.about", "footer.contact", "services.list"
@@ -387,7 +584,6 @@ model ContentBlock {
   locale      String   @default("en")
   status      String   @default("DRAFT")  // DRAFT, PUBLISHED, ARCHIVED
   version     Int      @default(1)
-  publishedAt DateTime?
   createdAt   DateTime @default(now())
   updatedAt   DateTime @default(now()) @updatedAt
 
@@ -395,6 +591,7 @@ model ContentBlock {
 }
 
 // SitemapEntry model for SEO
+
 model SitemapEntry {
   id          String   @id @default(auto()) @map("_id") @db.ObjectId
   url         String   @unique
@@ -409,6 +606,7 @@ model SitemapEntry {
 }
 
 // Workflow model for automation
+
 model Workflow {
   id          String   @id @default(auto()) @map("_id") @db.ObjectId
   name        String
