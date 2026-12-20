@@ -183,7 +183,7 @@ export default function HomeClient({
           {/* Scaled down the massive font size */}
           <motion.h1 custom={1} initial={false} animate="visible" variants={fadeUp}
             className="text-6xl sm:text-7xl md:text-8xl lg:text-[9rem] font-black uppercase tracking-tighter leading-[0.85] text-white drop-shadow-2xl">
-            One<span className="text-transparent bg-clip-text bg-gradient-to-br from-gray-200 via-gray-500 to-gray-800">Frame</span>
+            One<span className="bg-[#007fd4] text-white rounded-md px-2">Frame</span>
           </motion.h1>
 
           <motion.p custom={2} initial={false} animate="visible" variants={fadeUp}
@@ -436,7 +436,7 @@ export default function HomeClient({
                       <span className="w-1.5 h-1.5 bg-[#007fd4] rounded-full" />
                       {project.category}
                     </p>
-                    <h3 className="text-2xl md:text-3xl lg:text-4xl font-black text-white uppercase tracking-tighter truncate leading-none mb-1 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-white group-hover:to-gray-400">
+                    <h3 className="text-2xl md:text-3xl lg:text-4xl font-black text-white uppercase tracking-tighter truncate leading-none mb-1">
                       {project.title}
                     </h3>
                     {project.editor && (

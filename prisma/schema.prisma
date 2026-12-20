@@ -90,8 +90,8 @@ model Project {
   tags           String[]    // Custom tags for filtering
 
   // Order relation
-  orderId        String?     @db.ObjectId
-  order          Order?      @relation(fields: [orderId], references: [id], onDelete: SetNull, onUpdate: Cascade)
+  orderId        String?     @db.ObjectId @unique
+  order          Order?      @relation(fields: [orderId], onDelete: SetNull, onUpdate: Cascade)
 
   // Inverse relations
   timelineEvents TimelineEvent[]
