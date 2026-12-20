@@ -9,10 +9,7 @@
     "lint": "NODE_OPTIONS='--max-old-space-size=512' eslint",
     "postinstall": "prisma generate"
   },
-  "prisma": {
-    "seed": "ts-node --compiler-options {\"module\":\"CommonJS\"} prisma/seed.ts"
-  },
-  "dependencies": {
+    "dependencies": {
     "@auth/prisma-adapter": "2.11.2",
     "@prisma/client": "6.19.3",
     "@radix-ui/react-select": "^2.4.1",

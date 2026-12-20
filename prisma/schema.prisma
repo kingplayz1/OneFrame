@@ -16,7 +16,7 @@ model Role {
   name        String   @unique  // OWNER, ADMIN, PROJECT_MANAGER, EDITOR, DESIGNER, SUPPORT
   description String?
   permissions Json     // {resource: {action: boolean}[]}
-  editors     Editor[] @relation(fields: [id], references: [roleId])
+  editors     Editor[]
   createdAt   DateTime @default(now())
   updatedAt   DateTime @default(now()) @updatedAt
 
@@ -108,8 +108,7 @@ model Project {
   tags           String[]    // Custom tags for filtering
 
   // Order relation
-  orderId        String?     @db.ObjectId @unique
-  order          Order?      @relation(fields: [orderId], onDelete: SetNull, onUpdate: Cascade)
+  order         Order?      @relation
 
   // Inverse relations
   timelineEvents TimelineEvent[]
@@ -273,7 +272,7 @@ model Order {
   assignedEditorId String? @db.ObjectId
   assignedEditor  Editor?  @relation(fields: [assignedEditorId], references: [id])
   projectId       String?  @db.ObjectId
-  project         Project? @relation(fields: [projectId], references: [id])
+  project         Project? @relation(fields: [projectId], references: [id], onDelete: NoAction, onUpdate: NoAction)
   createdAt       DateTime @default(now())
   updatedAt       DateTime @default(now()) @updatedAt
 
@@ -469,6 +468,7 @@ model Client {
   invoices      Invoice[]
   payments      Payment[]
   projects      Project[]
+  orders        Order[]   @relation(fields: [id], references: [clientId], onDelete: NoAction, onUpdate: NoAction)
   createdAt     DateTime  @default(now())
   updatedAt     DateTime? @default(now()) @updatedAt
 
