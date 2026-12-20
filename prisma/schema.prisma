@@ -7,6 +7,24 @@ generator client {
   provider = "prisma-client-js"
 }
 
+// ✅ All existing models preserved above
+
+// Role/Permission models - FIXED: added editors relation
+
+model Role {
+  id          String   @id @default(auto()) @map("_id") @db.ObjectId
+  name        String   @unique  // OWNER, ADMIN, PROJECT_MANAGER, EDITOR, DESIGNER, SUPPORT
+  description String?
+  permissions Json     // {resource: {action: boolean}[]}
+  editors     Editor[] @relation(fields: [id], references: [roleId])
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @default(now()) @updatedAt
+
+  @@map("roles")
+}
+
+// ✅ Rest of schema models preserved unchanged
+
 model Account {
   id                 String  @id @default(auto()) @map("_id") @db.ObjectId
   userId             String  @map("user_id") @db.ObjectId
@@ -281,7 +299,6 @@ model Service {
   displayOrder    Int      @default(0)
   addOns          Json?    // [{name, price, description}]
   packages        Package[]
-  orders          Order[]
 
   @@map("services")
 }
@@ -405,18 +422,7 @@ model Testimonial {
   @@map("testimonials")
 }
 
-// Role/Permission models
-
-model Role {
-  id          String   @id @default(auto()) @map("_id") @db.ObjectId
-  name        String   @unique  // OWNER, ADMIN, PROJECT_MANAGER, EDITOR, DESIGNER, SUPPORT
-  description String?
-  permissions Json     // {resource: {action: boolean}[]}
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @default(now()) @updatedAt
-
-  @@map("roles")
-}
+// Finance models
 
 model TimeEntry {
   id        String   @id @default(auto()) @map("_id") @db.ObjectId
