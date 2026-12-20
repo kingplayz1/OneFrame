@@ -1,24 +1,5 @@
-import { prisma } from "@/auth";
-import ProjectsAdminClient from "./ProjectsAdminClient";
+import { ProjectsView } from "@/components/admin/views/ProjectsView";
 
-export default async function ProjectVaultPage() {
-  let projects: any[] = [];
-  let editors: { id: string; name: string }[] = [];
-
-  try {
-    projects = await prisma.project.findMany({ 
-      orderBy: { createdAt: "desc" },
-      include: { editor: { select: { name: true } } }
-    });
-    editors = await prisma.editor.findMany({ select: { id: true, name: true } });
-  } catch (e) {
-    console.error("Failed to fetch projects/editors:", e);
-  }
-
-  const serialized = projects.map(p => ({ 
-    ...p, 
-    createdAt: p.createdAt.toISOString() 
-  }));
-
-  return <ProjectsAdminClient initialProjects={serialized} editors={editors} />;
+export default function AdminProjectsPage() {
+  return <ProjectsView />;
 }

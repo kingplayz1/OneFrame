@@ -42,7 +42,7 @@ export default function TeamClient({ team }: TeamClientProps) {
       <div className="absolute bottom-1/4 -right-64 w-96 h-96 bg-purple-600/10 blur-[150px] rounded-full pointer-events-none"></div>
 
       <div className="max-w-7xl mx-auto relative z-10">
-        <motion.div initial="hidden" animate="visible" variants={fadeUp} className="mb-20 text-center max-w-4xl mx-auto">
+        <motion.div initial={false} animate="visible" variants={fadeUp} className="mb-20 text-center max-w-4xl mx-auto">
           <div className="w-12 h-1 bg-brand-accent mx-auto mb-6"></div>
           <h1 className="text-5xl md:text-7xl font-black mb-6 uppercase tracking-tighter text-white drop-shadow-2xl">The Roster</h1>
           <p className="text-xl text-gray-400 font-light leading-relaxed">
@@ -51,7 +51,7 @@ export default function TeamClient({ team }: TeamClientProps) {
         </motion.div>
 
         <motion.div
-          variants={staggerContainer} initial="hidden" animate="visible"
+          variants={staggerContainer} initial={false} animate="visible"
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6"
         >
           {team.map((member, index) => (

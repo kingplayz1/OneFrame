@@ -180,7 +180,7 @@ export default function ProjectsClient({ projects }: { projects: Project[] }) {
       <div className="max-w-7xl mx-auto relative z-10">
         {/* Header */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           className="mb-12 text-center"
         >
@@ -195,7 +195,7 @@ export default function ProjectsClient({ projects }: { projects: Project[] }) {
 
         {/* ── Search & Filter Controls Toolbar ── */}
         <motion.div
-          initial={{ opacity: 0, y: 10 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
           className="mb-10 space-y-4"
@@ -287,7 +287,7 @@ export default function ProjectsClient({ projects }: { projects: Project[] }) {
           layout
           className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8"
         >
-          <AnimatePresence>
+          <AnimatePresence initial={false}>
             {filteredProjects.map((project, idx) => (
               <motion.div
                 key={project.id}

@@ -1,23 +1,41 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { motion } from "framer-motion";
 
+function subscribeViewport(cb: () => void) {
+  window.addEventListener("resize", cb);
+  return () => window.removeEventListener("resize", cb);
+}
+
+function getIsDesktopSnapshot() {
+  const coarse = typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
+  return !coarse && window.innerWidth >= 768;
+}
+
+function getServerSnapshot() {
+  return false;
+}
+
 export default function CustomCursor() {
+  const isDesktop = useSyncExternalStore(subscribeViewport, getIsDesktopSnapshot, getServerSnapshot);
   const [mousePosition, setMousePosition] = useState({ x: 0, y: 0 });
   const [isHovering, setIsHovering] = useState(false);
 
   useEffect(() => {
+    if (!isDesktop) return;
+
     const updateMousePosition = (e: MouseEvent) => {
       setMousePosition({ x: e.clientX, y: e.clientY });
     };
 
     const handleMouseOver = (e: MouseEvent) => {
-      const target = e.target as HTMLElement;
+      const target = e.target as HTMLElement | null;
+      if (!target) return;
       if (
-        target.tagName.toLowerCase() === 'button' || 
-        target.tagName.toLowerCase() === 'a' || 
-        target.closest('button') || 
+        target.tagName.toLowerCase() === 'button' ||
+        target.tagName.toLowerCase() === 'a' ||
+        target.closest('button') ||
         target.closest('a') ||
         target.style.cursor === 'pointer' ||
         getComputedStyle(target).cursor === 'pointer'
@@ -35,10 +53,9 @@ export default function CustomCursor() {
       window.removeEventListener("mousemove", updateMousePosition);
       window.removeEventListener("mouseover", handleMouseOver);
     };
-  }, []);
+  }, [isDesktop]);
 
-  // Don't show custom cursor on small screens
-  if (typeof window !== 'undefined' && window.innerWidth < 768) return null;
+  if (!isDesktop) return null;
 
   return (
     <>

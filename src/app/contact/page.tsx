@@ -35,7 +35,12 @@ export const metadata: Metadata = {
   }
 };
 
-export default async function ContactPage() {
+export default async function ContactPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ service?: string; bundle?: string }>;
+}) {
+  const params = await searchParams;
   let config: {
     address?: string | null;
     contactEmail?: string | null;
@@ -80,12 +85,11 @@ export default async function ContactPage() {
           }
         }
       ],
-      "email": config.contactEmail || "hello@oneframestudios.com",
+      "email": config.contactEmail || "Saifullahkhan0994@gmail.com",
       "address": {
         "@type": "PostalAddress",
-        "addressLocality": "Los Angeles",
-        "addressRegion": "CA",
-        "addressCountry": "US"
+        "addressLocality": "New Delhi",
+        "addressCountry": "IN"
       },
       "sameAs": [
         "https://www.instagram.com/oneframestudios",
@@ -102,7 +106,11 @@ export default async function ContactPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(contactSchema) }}
       />
-      <ContactClient config={config} />
+      <ContactClient
+        config={config}
+        initialService={typeof params.service === "string" ? params.service : undefined}
+        initialBundle={typeof params.bundle === "string" ? params.bundle : undefined}
+      />
     </>
   );
 }

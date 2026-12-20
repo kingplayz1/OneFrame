@@ -1,11 +1,10 @@
-import { auth, prisma } from "@/auth";
+import { prisma } from "@/auth";
+import { requireAdminApi } from "@/lib/auth-guard";
 import { NextRequest, NextResponse } from "next/server";
 
 export async function GET() {
-  const session = await auth();
-  if (!session || (session.user as any)?.role !== "ADMIN") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const denied = await requireAdminApi();
+  if (denied) return denied;
 
   try {
     const expenses = await prisma.expense.findMany({
@@ -23,10 +22,8 @@ export async function GET() {
 }
 
 export async function POST(request: NextRequest) {
-  const session = await auth();
-  if (!session || (session.user as any)?.role !== "ADMIN") {
-    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-  }
+  const denied = await requireAdminApi();
+  if (denied) return denied;
 
   try {
     const data = await request.json();

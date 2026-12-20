@@ -62,7 +62,7 @@ export default function AboutClient({
       <div className="max-w-7xl mx-auto relative z-10">
         {/* ── Page Header ── */}
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={false}
           animate={{ opacity: 1, y: 0 }}
           className="mb-16 text-center max-w-4xl mx-auto"
         >
@@ -109,7 +109,7 @@ export default function AboutClient({
               return (
                 <motion.div
                   key={member.id}
-                  initial={{ opacity: 0, y: 30 }}
+                  initial={false}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true }}
                   transition={{ duration: 0.5, delay: idx * 0.08 }}
@@ -257,7 +257,7 @@ export default function AboutClient({
         {/* ── Studio Genesis Section ── */}
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-16 items-center mb-28 bg-zinc-950/60 border border-white/10 p-8 md:p-14 rounded-3xl">
           <motion.div
-            initial={{ opacity: 0, x: -20 }}
+            initial={false}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             className="space-y-6"
@@ -282,7 +282,7 @@ export default function AboutClient({
           </motion.div>
 
           <motion.div
-            initial={{ opacity: 0, x: 20 }}
+            initial={false}
             whileInView={{ opacity: 1, x: 0 }}
             viewport={{ once: true }}
             className="space-y-4"
@@ -310,7 +310,7 @@ export default function AboutClient({
         {timeline.length > 0 && (
           <div className="max-w-4xl mx-auto">
             <motion.div
-              initial={{ opacity: 0 }}
+              initial={false}
               whileInView={{ opacity: 1 }}
               viewport={{ once: true }}
               className="text-center mb-16"

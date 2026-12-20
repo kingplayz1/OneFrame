@@ -1,15 +1,10 @@
-import { auth } from "@/auth";
-import { redirect } from "next/navigation";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/auth";
-
-async function checkAuth() {
-  const session = await auth();
-  if (!session) redirect("/api/auth/signin");
-}
+import { requireAdminApi } from "@/lib/auth-guard";
 
 export async function GET() {
-  await checkAuth();
+  const denied = await requireAdminApi();
+  if (denied) return denied;
   try {
     const events = await prisma.timelineEvent.findMany({ orderBy: { year: "desc" } });
     return NextResponse.json(events);
@@ -17,7 +12,8 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  await checkAuth();
+  const denied = await requireAdminApi();
+  if (denied) return denied;
   try {
     const body = await req.json();
     const event = await prisma.timelineEvent.create({
@@ -28,7 +24,8 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PUT(req: NextRequest) {
-  await checkAuth();
+  const denied = await requireAdminApi();
+  if (denied) return denied;
   try {
     const body = await req.json();
     const event = await prisma.timelineEvent.update({
@@ -40,7 +37,8 @@ export async function PUT(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
-  await checkAuth();
+  const denied = await requireAdminApi();
+  if (denied) return denied;
   try {
     const { id } = await req.json();
     await prisma.timelineEvent.delete({ where: { id } });

@@ -1,7 +1,5 @@
-import SettingsAdminClient from "./SettingsAdminClient";
+import { GeneralSettingsView } from "@/components/admin/views/SystemViews";
 
-export const metadata = { title: "Site Settings | Admin" };
-
-export default function SettingsAdminPage() {
-  return <SettingsAdminClient />;
+export default function AdminSettingsPage() {
+  return <GeneralSettingsView />;
 }

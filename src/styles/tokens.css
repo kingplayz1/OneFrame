@@ -1,0 +1,105 @@
+/* OneFrame Studios — Cloned Design System Tokens (adapted cleanly for Tailwind v4) */
+:root {
+  /* Core Palette */
+  --color-bg: #030303;
+  --color-bg-elevated: #050505;
+  --color-surface: #0a0a0a;
+  --color-surface-hover: #111111;
+  --color-border: #1a1a1a;
+  --color-border-input: #2a2a2a;
+  --color-border-focus: #007fd4;
+  --color-text: #f5f5f5;
+  --color-text-muted: #888888;
+  --color-text-dim: #555555;
+  --color-accent: #0700d4;
+  --color-accent-hover: #008cf2;
+  --color-accent-muted: #0700d433;
+  --color-on-accent: #ffffff;
+  --color-danger: #e50914;
+  --color-danger-hover: #ff1a25;
+  --color-success: #057839;
+  --color-warning: #f59e0b;
+
+  /* Semantic App Surfaces */
+  --background: var(--color-bg-elevated);
+  --foreground: var(--color-text);
+  --input: var(--color-border-input);
+  --ring: var(--color-border-focus);
+  --primary: var(--color-border-focus);
+  --primary-foreground: var(--color-on-accent);
+  --secondary: var(--color-surface-hover);
+  --secondary-foreground: var(--color-text);
+  --muted: var(--color-surface-hover);
+  --muted-foreground: var(--color-text-muted);
+  --accent: var(--color-accent);
+  --accent-foreground: var(--color-on-accent);
+  --destructive: var(--color-danger);
+  --destructive-foreground: var(--color-on-accent);
+
+  /* Typography */
+  --of-font-sans: 'Inter', system-ui, sans-serif;
+  --of-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --of-font-display: 'Inter', system-ui, sans-serif;
+
+  /* Cloned OneFrame Type Scale (prefixed to avoid overriding Tailwind defaults) */
+  --of-text-xs: 0.625rem;
+  --of-text-sm: 0.75rem;
+  --of-text-base: 1rem;
+  --of-text-lg: 1.125rem;
+  --of-text-xl: 1.25rem;
+  --of-text-2xl: 1.5rem;
+  --of-text-3xl: 1.875rem;
+  --of-text-4xl: 2.25rem;
+  --of-text-5xl: 3rem;
+  --of-text-6xl: 3.75rem;
+  --of-text-7xl: 4.5rem;
+  --of-text-8xl: 6rem;
+  --of-text-9xl: 9rem;
+
+  /* Cloned Shadows & Glows */
+  --of-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.5);
+  --of-shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
+  --of-shadow-lg: 0 8px 32px rgba(0, 0, 0, 0.6);
+  --of-shadow-xl: 0 16px 48px rgba(0, 0, 0, 0.7);
+  --shadow-glow-accent: 0 0 20px rgba(0, 127, 212, 0.4);
+  --shadow-glow-accent-lg: 0 0 40px rgba(0, 127, 212, 0.3);
+  --shadow-glow-white: 0 0 40px rgba(255, 255, 255, 0.3);
+  --shadow-inner-glow: inset 0 0 20px rgba(0, 127, 212, 0.1);
+
+  /* Motion */
+  --duration-fast: 150ms;
+  --duration-normal: 300ms;
+  --duration-slow: 500ms;
+  --duration-slower: 700ms;
+  --duration-slowest: 1000ms;
+  --of-ease: cubic-bezier(0.16, 1, 0.3, 1);
+  --of-ease-out: cubic-bezier(0, 0, 0.2, 1);
+  --of-ease-in: cubic-bezier(0.4, 0, 1, 1);
+
+  /* Layout */
+  --max-width: 80rem;
+  --header-height: 4rem;
+  --sidebar-width: 16rem;
+}
+
+/* Focus visible */
+*:focus-visible {
+  outline: 2px solid var(--color-border-focus);
+  outline-offset: 2px;
+}
+
+/* Custom Dark Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-border-input);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-text-dim);
+}

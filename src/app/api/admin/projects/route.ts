@@ -1,12 +1,6 @@
-import { auth } from "@/auth";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/auth";
-
-async function checkAuth() {
-  const session = await auth();
-  if (!session) return false;
-  return true;
-}
+import { requireAdminApi } from "@/lib/auth-guard";
 
 function sanitizeUrl(str: unknown): string | null {
   if (typeof str !== "string") return null;
@@ -16,7 +10,8 @@ function sanitizeUrl(str: unknown): string | null {
 }
 
 export async function GET() {
-  if (!await checkAuth()) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const denied = await requireAdminApi();
+  if (denied) return denied;
   try {
     const projects = await prisma.project.findMany({ orderBy: { createdAt: "desc" } });
     return NextResponse.json(projects);
@@ -27,7 +22,8 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  if (!await checkAuth()) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const denied = await requireAdminApi();
+  if (denied) return denied;
   try {
     const body = await req.json();
     const project = await prisma.project.create({
@@ -51,7 +47,8 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PUT(req: NextRequest) {
-  if (!await checkAuth()) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const denied = await requireAdminApi();
+  if (denied) return denied;
   try {
     const body = await req.json();
     const project = await prisma.project.update({
@@ -76,7 +73,8 @@ export async function PUT(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
-  if (!await checkAuth()) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const denied = await requireAdminApi();
+  if (denied) return denied;
   try {
     const { id } = await req.json();
     await prisma.project.delete({ where: { id } });

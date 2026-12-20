@@ -1,12 +1,6 @@
-import { auth } from "@/auth";
-import { redirect } from "next/navigation";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/auth";
-
-async function checkAuth() {
-  const session = await auth();
-  if (!session) redirect("/api/auth/signin");
-}
+import { requireAdminApi } from "@/lib/auth-guard";
 
 const editorFields = (body: Record<string, unknown>) => ({
   name: body.name as string,
@@ -27,7 +21,8 @@ const editorFields = (body: Record<string, unknown>) => ({
 });
 
 export async function GET() {
-  await checkAuth();
+  const denied = await requireAdminApi();
+  if (denied) return denied;
   try {
     const editors = await prisma.editor.findMany({ orderBy: { createdAt: "desc" } });
     return NextResponse.json(editors);
@@ -35,7 +30,8 @@ export async function GET() {
 }
 
 export async function POST(req: NextRequest) {
-  await checkAuth();
+  const denied = await requireAdminApi();
+  if (denied) return denied;
   try {
     const body = await req.json();
     const editor = await prisma.editor.create({ data: editorFields(body) });
@@ -47,7 +43,8 @@ export async function POST(req: NextRequest) {
 }
 
 export async function PUT(req: NextRequest) {
-  await checkAuth();
+  const denied = await requireAdminApi();
+  if (denied) return denied;
   try {
     const body = await req.json();
     const editor = await prisma.editor.update({
@@ -62,7 +59,8 @@ export async function PUT(req: NextRequest) {
 }
 
 export async function DELETE(req: NextRequest) {
-  await checkAuth();
+  const denied = await requireAdminApi();
+  if (denied) return denied;
   try {
     const { id } = await req.json();
     await prisma.editor.delete({ where: { id } });

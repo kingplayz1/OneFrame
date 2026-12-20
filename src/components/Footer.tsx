@@ -37,10 +37,10 @@ export default function Footer() {
         <div>
           <h4 className="text-white font-semibold uppercase tracking-wider mb-6">Explore</h4>
           <ul className="space-y-3">
-            <li><Link href="/" className="text-gray-400 hover:text-white transition-colors">Home</Link></li>
-            <li><Link href="/projects" className="text-gray-400 hover:text-white transition-colors">Projects</Link></li>
-            <li><Link href="/services" className="text-gray-400 hover:text-white transition-colors">Services</Link></li>
-            <li><Link href="/about" className="text-gray-400 hover:text-white transition-colors">About Us</Link></li>
+            <li><Link href="/" prefetch={false} className="text-gray-400 hover:text-white transition-colors">Home</Link></li>
+            <li><Link href="/projects" prefetch={false} className="text-gray-400 hover:text-white transition-colors">Projects</Link></li>
+            <li><Link href="/services" prefetch={false} className="text-gray-400 hover:text-white transition-colors">Services</Link></li>
+            <li><Link href="/about" prefetch={false} className="text-gray-400 hover:text-white transition-colors">About Us</Link></li>
           </ul>
         </div>
 
@@ -49,17 +49,30 @@ export default function Footer() {
           <ul className="space-y-3">
             <li className="text-gray-400">New Delhi, India</li>
             <li><a href="mailto:Saifullahkhan0994@gmail.com" className="text-gray-400 hover:text-white transition-colors">Saifullahkhan0994@gmail.com</a></li>
-            <li><Link href="/#contact" className="text-brand-accent font-medium hover:text-white transition-colors">Start a Project</Link></li>
+            <li><Link href="/#contact" prefetch={false} className="text-brand-accent font-medium hover:text-white transition-colors">Start a Project</Link></li>
           </ul>
         </div>
       </div>
 
-      <div className="max-w-7xl mx-auto px-4 border-t border-white/10 pt-8 flex flex-col md:flex-row justify-between items-center text-sm text-gray-500">
-        <p>© {new Date().getFullYear()} OneFrame Studios. All rights reserved.</p>
-        <div className="flex gap-4 mt-4 md:mt-0">
-          <Link href="/privacy" className="hover:text-white transition-colors">Privacy Policy</Link>
-          <Link href="/terms" className="hover:text-white transition-colors">Terms of Service</Link>
-          <Link href="/admin" className="hover:text-white transition-colors">Admin Login</Link>
+      <div className="max-w-7xl mx-auto px-4 border-t border-white/10 pt-8 flex flex-col gap-4 md:flex-row justify-between items-center text-sm text-gray-500">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-1.5 sm:gap-3 text-center sm:text-left">
+          <p>© {new Date().getFullYear()} OneFrame Studios. All rights reserved.</p>
+          <span className="hidden sm:inline text-white/20">•</span>
+          <p className="text-xs text-gray-500">
+            Built by{" "}
+            <a
+              href="https://github.com/kingplayz1"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-gray-300 hover:text-white underline decoration-white/20 underline-offset-4 transition-colors font-medium"
+            >
+              Kingplayz. aka Prince Bhakta
+            </a>
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-4">
+          <Link href="/privacy-policy" prefetch={false} className="hover:text-white transition-colors">Privacy Policy</Link>
+          <Link href="/terms-of-service" prefetch={false} className="hover:text-white transition-colors">Terms of Service</Link>
         </div>
       </div>
     </footer>

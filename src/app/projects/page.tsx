@@ -86,7 +86,9 @@ export default async function ProjectsPage() {
     console.error("Failed to fetch projects:", e);
   }
 
-  // Structured data for ItemList (Project Portfolio)
+  const siteUrl = (process.env.APP_URL || "https://oneframestudios.com").replace(/\/+$/, "");
+
+  // Structured data for ItemList (Project Portfolio with VideoObject entries)
   const projectListSchema = {
     "@context": "https://schema.org",
     "@type": "ItemList",
@@ -96,17 +98,36 @@ export default async function ProjectsPage() {
     "itemListElement": projects.map((project, index) => ({
       "@type": "ListItem",
       "position": index + 1,
-      "item": {
-        "@type": "CreativeWork",
-        "name": project.title,
-        "description": `${project.category} project by OneFrame Studios`,
-        "url": `https://oneframestudios.com/projects/${project.id}`,
-        "image": project.thumbnailUrl,
-        "author": project.editor ? {
-          "@type": "Person",
-          "name": project.editor.name
-        } : undefined
-      }
+      "item": project.videoUrl
+        ? {
+            "@type": "VideoObject",
+            "name": project.title,
+            "description": `${project.category} video edit produced by OneFrame Studios`,
+            "thumbnailUrl": project.thumbnailUrl
+              ? [project.thumbnailUrl]
+              : ["https://images.unsplash.com/photo-1492691527719-9d1e07e534b4?auto=format&fit=crop&q=80&w=1200"],
+            "contentUrl": project.videoUrl,
+            "embedUrl": project.videoUrl,
+            "uploadDate": new Date().toISOString(),
+            "publisher": {
+              "@type": "Organization",
+              "name": "OneFrame Studios",
+              "url": siteUrl
+            }
+          }
+        : {
+            "@type": "CreativeWork",
+            "name": project.title,
+            "description": `${project.category} project by OneFrame Studios`,
+            "url": `${siteUrl}/projects`,
+            "image": project.thumbnailUrl,
+            "author": project.editor
+              ? {
+                  "@type": "Person",
+                  "name": project.editor.name
+                }
+              : undefined
+          }
     }))
   };
 

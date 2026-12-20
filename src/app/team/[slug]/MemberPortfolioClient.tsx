@@ -146,7 +146,7 @@ export default function MemberPortfolioClient({ member }: { member: Member }) {
           style={{ backgroundImage: 'linear-gradient(#fff 1px,transparent 1px),linear-gradient(90deg,#fff 1px,transparent 1px)', backgroundSize: '80px 80px' }} />
 
         {/* Back */}
-        <motion.div initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5 }}
+        <motion.div initial={false} animate={{ opacity: 1, x: 0 }} transition={{ duration: 0.5 }}
           className="absolute top-28 left-6 md:left-14 z-20">
           <Link href="/about" className="group inline-flex items-center gap-2 text-xs uppercase tracking-[0.25em] text-gray-500 hover:text-white transition-colors font-bold">
             <ArrowLeft size={13} className="group-hover:-translate-x-1 transition-transform" /> Roster
@@ -160,7 +160,7 @@ export default function MemberPortfolioClient({ member }: { member: Member }) {
             {/* Left: identity */}
             <div>
               {/* Avatar + online dot */}
-              <motion.div initial={{ opacity: 0, scale: 0.85 }} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5 }}
+              <motion.div initial={false} animate={{ opacity: 1, scale: 1 }} transition={{ duration: 0.5 }}
                 className="relative w-24 h-24 md:w-32 md:h-32 rounded-3xl overflow-hidden border-2 border-white/10 mb-8 shadow-2xl bg-zinc-900">
                 {member.imageUrl
                   ? <Image src={member.imageUrl} alt={member.name} fill sizes="128px" className="object-cover" />
@@ -170,23 +170,23 @@ export default function MemberPortfolioClient({ member }: { member: Member }) {
               </motion.div>
 
               {/* Status pill */}
-              <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
+              <motion.div initial={false} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.2 }}
                 className="inline-flex items-center gap-2 bg-white/5 border border-white/10 rounded-full px-4 py-1.5 mb-6 backdrop-blur-sm">
                 <span className="w-1.5 h-1.5 rounded-full bg-green-400 animate-pulse shadow-[0_0_6px_#4ade80]" />
                 <span className="text-[10px] uppercase tracking-[0.2em] text-green-400 font-bold">Available for Projects</span>
               </motion.div>
 
               <div className="w-10 h-1 bg-brand-accent mb-5" />
-              <motion.h1 custom={0} initial="hidden" animate="visible" variants={fadeUp}
+              <motion.h1 custom={0} initial={false} animate="visible" variants={fadeUp}
                 className="text-6xl sm:text-8xl md:text-[9rem] font-black uppercase tracking-tighter leading-none text-white">
                 {member.name}
               </motion.h1>
-              <motion.p custom={1} initial="hidden" animate="visible" variants={fadeUp}
+              <motion.p custom={1} initial={false} animate="visible" variants={fadeUp}
                 className="text-[#007fd4] font-bold uppercase tracking-[0.3em] text-sm mt-4">
                 {member.role}
               </motion.p>
               {member.location && (
-                <motion.p custom={2} initial="hidden" animate="visible" variants={fadeUp}
+                <motion.p custom={2} initial={false} animate="visible" variants={fadeUp}
                   className="text-gray-500 flex items-center gap-1.5 mt-3 text-xs font-mono uppercase tracking-widest">
                   <MapPin size={12} /> {member.location}
                 </motion.p>
@@ -195,7 +195,7 @@ export default function MemberPortfolioClient({ member }: { member: Member }) {
 
             {/* Right: stat cards */}
             {(member.yearsExp || member.projectCount) && (
-              <motion.div custom={3} initial="hidden" animate="visible" variants={fadeUp} className="flex gap-3 shrink-0">
+              <motion.div custom={3} initial={false} animate="visible" variants={fadeUp} className="flex gap-3 shrink-0">
                 {member.yearsExp && (
                   <div className="bg-black/60 backdrop-blur-xl border border-white/10 rounded-2xl px-8 py-6 text-center hover:border-[#007fd4]/30 transition-colors">
                     <p className="text-5xl font-black text-white"><Counter to={member.yearsExp} suffix="+" /></p>
@@ -214,7 +214,7 @@ export default function MemberPortfolioClient({ member }: { member: Member }) {
         </motion.div>
 
         {/* Scroll cue */}
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.5 }}
+        <motion.div initial={false} animate={{ opacity: 1 }} transition={{ delay: 1.5 }}
           className="absolute bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 z-20 text-gray-600">
           <ChevronDown size={16} className="animate-bounce" />
           <div className="w-px h-10 bg-gradient-to-b from-gray-600 to-transparent" />
@@ -226,7 +226,7 @@ export default function MemberPortfolioClient({ member }: { member: Member }) {
 
         {/* Bio */}
         {member.bio && (
-          <motion.section initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={fadeUp} className="mb-32">
+          <motion.section initial={false} whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={fadeUp} className="mb-32">
             <div className="grid lg:grid-cols-12 gap-14 items-start">
               <div className="lg:col-span-4">
                 <span className="text-[10px] font-black uppercase tracking-[0.3em] text-gray-600">01 / Profile</span>
@@ -261,7 +261,7 @@ export default function MemberPortfolioClient({ member }: { member: Member }) {
 
         {/* Specialties */}
         {member.specialties.length > 0 && (
-          <motion.section initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={fadeUp} className="mb-32">
+          <motion.section initial={false} whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={fadeUp} className="mb-32">
             <div className="grid lg:grid-cols-12 gap-14 items-start">
               <div className="lg:col-span-4">
                 <span className="text-[10px] font-black uppercase tracking-[0.3em] text-gray-600">02 / Expertise</span>
@@ -287,7 +287,7 @@ export default function MemberPortfolioClient({ member }: { member: Member }) {
 
         {/* Software + Skill Bars */}
         {member.software.length > 0 && (
-          <motion.section initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={fadeUp} className="mb-32">
+          <motion.section initial={false} whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={fadeUp} className="mb-32">
             <div className="grid lg:grid-cols-12 gap-14 items-start">
               <div className="lg:col-span-4">
                 <span className="text-[10px] font-black uppercase tracking-[0.3em] text-gray-600">03 / Arsenal</span>
@@ -305,7 +305,7 @@ export default function MemberPortfolioClient({ member }: { member: Member }) {
 
         {/* Showreel */}
         {member.showreelUrl && (
-          <motion.section initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={fadeUp} className="mb-32">
+          <motion.section initial={false} whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={fadeUp} className="mb-32">
             <div className="grid lg:grid-cols-12 gap-14 items-start">
               <div className="lg:col-span-4">
                 <span className="text-[10px] font-black uppercase tracking-[0.3em] text-gray-600">04 / Work</span>
@@ -348,7 +348,7 @@ export default function MemberPortfolioClient({ member }: { member: Member }) {
 
         {/* Selected Works (Projects) */}
         {member.projects && member.projects.length > 0 && (
-          <motion.section initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={fadeUp} className="mb-32">
+          <motion.section initial={false} whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={fadeUp} className="mb-32">
             <div className="grid lg:grid-cols-12 gap-14 items-start">
               <div className="lg:col-span-4">
                 <span className="text-[10px] font-black uppercase tracking-[0.3em] text-gray-600">05 / Vault</span>
@@ -386,7 +386,7 @@ export default function MemberPortfolioClient({ member }: { member: Member }) {
 
         {/* Socials */}
         {socials.length > 0 && (
-          <motion.section initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={fadeUp} className="mb-32">
+          <motion.section initial={false} whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={fadeUp} className="mb-32">
             <div className="grid lg:grid-cols-12 gap-14 items-start">
               <div className="lg:col-span-4">
                 <span className="text-[10px] font-black uppercase tracking-[0.3em] text-gray-600">06 / Connect</span>
@@ -410,7 +410,7 @@ export default function MemberPortfolioClient({ member }: { member: Member }) {
         )}
 
         {/* CTA */}
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp}>
+        <motion.div initial={false} whileInView="visible" viewport={{ once: true }} variants={fadeUp}>
           <div className="relative rounded-3xl overflow-hidden border border-white/10 p-10 md:p-20 flex flex-col md:flex-row items-center justify-between gap-10 bg-zinc-900/50">
             <div className="absolute inset-0 bg-gradient-to-br from-[#007fd4]/10 via-transparent to-[#9c27b0]/10 pointer-events-none" />
             <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-[#007fd4]/5 blur-[120px] rounded-full pointer-events-none" />

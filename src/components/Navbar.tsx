@@ -40,13 +40,14 @@ export default function Navbar() {
       <div className="max-w-7xl mx-auto px-4 flex justify-between items-center">
         
         {/* Logo */}
-        <Link href="/" className="flex items-center gap-3">
+        <Link href="/" prefetch={false} className="flex items-center gap-3">
           <Image 
             src="https://i.vgy.me/8c68Zb.png"
             alt="OneFrame Logo" 
             width={120} 
             height={40} 
             className="object-contain h-10 w-auto"
+            style={{ width: "auto", height: "40px" }}
             priority
           />
         </Link>
@@ -57,6 +58,7 @@ export default function Navbar() {
             <li key={link.name}>
               <Link 
                 href={link.href} 
+                prefetch={false}
                 className={`transition-colors hover:text-brand-accent ${
                   pathname === link.href ? "text-brand-accent font-bold" : ""
                 }`}
@@ -70,6 +72,7 @@ export default function Navbar() {
         {/* Contact Button */}
         <Link 
           href="/contact" 
+          prefetch={false}
           className="hidden md:flex bg-white text-black hover:bg-[#007fd4] hover:text-white px-6 py-2 rounded-full text-xs font-bold uppercase tracking-widest transition-colors"
         >
           Start Project

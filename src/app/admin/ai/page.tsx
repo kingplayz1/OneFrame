@@ -3,17 +3,19 @@ import AIAdminClient from "./AIAdminClient";
 import { redirect } from "next/navigation";
 
 export default async function AIPage() {
-  const session = await auth();
-  if (!session || (session.user as any)?.role !== "ADMIN") {
-    redirect("/admin");
+  const authEnabled = Boolean(
+    process.env.ADMIN_AUTH_REQUIRED === "true" &&
+      process.env.DISCORD_CLIENT_ID &&
+      process.env.DISCORD_CLIENT_SECRET &&
+      process.env.DATABASE_URL?.trim()
+  );
+
+  if (authEnabled) {
+    const session = await auth();
+    if (!session || (session.user as { role?: string } | undefined)?.role !== "ADMIN") {
+      redirect("/admin");
+    }
   }
 
-  return <AIAdminClient
-    initialStats={{ projectsCreated: 12, invoicesGenerated: 47, repliesGenerated: 156, clientsAssisted: 89 }}
-    activeAgents={[
-      { id: "1", name: "Copy Agent", status: "Active", lastRun: "2 min ago", successRate: "94%" },
-      { id: "2", name: "Proposal Agent", status: "Active", lastRun: "15 min ago", successRate: "89%" },
-      { id: "3", name: "SEO Agent", status: "Idle", lastRun: "2h ago", successRate: "97%" },
-    ]}
-  />;
+  return <AIAdminClient />;
 }

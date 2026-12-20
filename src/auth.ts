@@ -1,9 +1,15 @@
+import crypto from "crypto";
 import NextAuth from "next-auth";
 import DiscordProvider from "next-auth/providers/discord";
 import { PrismaAdapter } from "@auth/prisma-adapter";
 import prisma from "@/database/prisma";
 
 export { prisma };
+
+const RUNTIME_AUTH_SECRET =
+  process.env.AUTH_SECRET?.trim() ||
+  process.env.NEXTAUTH_SECRET?.trim() ||
+  crypto.randomBytes(32).toString("hex");
 
 const MASTER_ADMIN_DISCORD_IDS = [
   "786249176010194954", // Master Admin ID
@@ -61,7 +67,8 @@ async function hasDiscordWebAdminRole(accessToken: string): Promise<boolean> {
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   trustHost: true,
-  secret: process.env.AUTH_SECRET || process.env.NEXTAUTH_SECRET || "super-secure-random-secret-key-12345",
+  secret: RUNTIME_AUTH_SECRET,
+  useSecureCookies: (process.env.APP_URL || "").startsWith("https://"),
   adapter: PrismaAdapter(prisma as any),
   providers: [
     DiscordProvider({

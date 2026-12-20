@@ -4,10 +4,12 @@ import Link from "next/link";
 import Image from "next/image";
 import {
   Play, Pause, Activity, Aperture, Film, MonitorPlay,
-  ArrowRight, ArrowUpRight, Plus, ChevronDown
+  ArrowRight, ArrowUpRight, ChevronDown
 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
+import FaqSection from "@/components/FaqSection";
+import InitiateContactSection from "@/components/InitiateContactSection";
 
 /* ── Animation variants ── */
 const fadeUp: any = {
@@ -172,26 +174,26 @@ export default function HomeClient({
         {/* Hero Central Content */}
         <motion.div className="relative z-10 text-center px-4 max-w-5xl mx-auto flex flex-col items-center mt-12" style={{ opacity: heroOpacity }}>
 
-          <motion.div custom={0} initial="hidden" animate="visible" variants={fadeUp} className="mb-6 flex items-center justify-center gap-3">
+          <motion.div custom={0} initial={false} animate="visible" variants={fadeUp} className="mb-6 flex items-center justify-center gap-3">
             <div className="h-[1px] w-12 bg-gradient-to-r from-transparent to-[#007fd4]" />
             <span className="text-[#007fd4] text-[10px] md:text-xs font-bold tracking-[0.4em] uppercase">Post-Production Studio</span>
             <div className="h-[1px] w-12 bg-gradient-to-l from-transparent to-[#007fd4]" />
           </motion.div>
 
           {/* Scaled down the massive font size */}
-          <motion.h1 custom={1} initial="hidden" animate="visible" variants={fadeUp}
+          <motion.h1 custom={1} initial={false} animate="visible" variants={fadeUp}
             className="text-6xl sm:text-7xl md:text-8xl lg:text-[9rem] font-black uppercase tracking-tighter leading-[0.85] text-white drop-shadow-2xl">
             One<span className="text-transparent bg-clip-text bg-gradient-to-br from-gray-200 via-gray-500 to-gray-800">Frame</span>
           </motion.h1>
 
-          <motion.p custom={2} initial="hidden" animate="visible" variants={fadeUp}
+          <motion.p custom={2} initial={false} animate="visible" variants={fadeUp}
             className="text-sm md:text-base lg:text-lg text-gray-400 font-light tracking-wide mt-8 max-w-2xl mx-auto leading-relaxed">
             We architect cinematic realities. A collective of rogue editors and color scientists operating at the absolute bleeding edge of digital media.
           </motion.p>
 
           {/* CTA Buttons */}
-          <motion.div custom={3} initial="hidden" animate="visible" variants={fadeUp} className="flex flex-col sm:flex-row items-center justify-center gap-6 mt-12">
-            <Link href="/projects"
+          <motion.div custom={3} initial={false} animate="visible" variants={fadeUp} className="flex flex-col sm:flex-row items-center justify-center gap-6 mt-12">
+            <Link href="/projects" prefetch={false}
               className="group relative overflow-hidden flex items-center gap-3 bg-white text-black font-black uppercase tracking-widest px-8 py-4 rounded-xl transition-all duration-500 hover:scale-105 hover:shadow-[0_0_40px_rgba(255,255,255,0.3)]">
               <span className="relative z-10 flex items-center gap-3">
                 Explore Vault <Play size={16} className="fill-current" />
@@ -202,7 +204,7 @@ export default function HomeClient({
               </span>
             </Link>
 
-            <Link href="/contact"
+            <Link href="/contact" prefetch={false}
               className="group flex items-center gap-3 bg-transparent border border-white/20 hover:border-white/60 hover:bg-white/5 text-white font-black uppercase tracking-widest px-8 py-4 rounded-xl transition-all duration-300 backdrop-blur-md">
               Book Studio <ArrowUpRight size={18} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
             </Link>
@@ -210,7 +212,7 @@ export default function HomeClient({
         </motion.div>
 
         {/* Scroll Indicator */}
-        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 2, duration: 1 }}
+        <motion.div initial={false} animate={{ opacity: 0.5 }} transition={{ duration: 0.6 }}
           className="absolute bottom-32 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 opacity-50">
           <span className="text-[9px] uppercase tracking-[0.3em] font-mono">Scroll</span>
           <ChevronDown size={16} className="animate-bounce" />
@@ -286,7 +288,7 @@ export default function HomeClient({
 
         <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 xl:grid-cols-2 gap-16 md:gap-20 items-center">
 
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={staggerContainer} className="relative z-10">
+          <motion.div initial={false} whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={staggerContainer} className="relative z-10">
             <motion.div variants={fadeUp} custom={0} className="flex items-center gap-4 mb-6">
               <div className="w-12 h-1 bg-[#007fd4]" />
               <span className="text-[#007fd4] text-[10px] font-black uppercase tracking-[0.3em]">Infrastructure</span>
@@ -309,7 +311,11 @@ export default function HomeClient({
               {services.map((s, i) => (
                 <motion.div key={i} custom={i + 2} variants={fadeUp}
                   onMouseEnter={() => setActiveService(i)}
-                  className={`pl-8 pr-6 py-6 rounded-2xl cursor-pointer transition-all duration-500 flex items-start gap-6 group
+                  onClick={() => setActiveService(i)}
+                  role="button"
+                  tabIndex={0}
+                  onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setActiveService(i); } }}
+                  className={`pl-8 pr-6 py-6 rounded-2xl cursor-pointer transition-all duration-500 flex items-start gap-6 group outline-none focus-visible:ring-1 focus-visible:ring-[#007fd4]
                     ${activeService === i
                       ? 'bg-gradient-to-r from-white/5 to-transparent'
                       : 'hover:bg-white/[0.02]'}`}>
@@ -334,10 +340,10 @@ export default function HomeClient({
           </motion.div>
 
           {/* Right: Premium Cinematic Preview */}
-          <div className="relative aspect-[4/5] rounded-[2rem] overflow-hidden hidden md:block border border-white/10 shadow-[0_0_80px_rgba(0,0,0,0.8)] bg-zinc-950">
-            <AnimatePresence mode="wait">
+          <div className="relative aspect-[4/3] md:aspect-[4/5] rounded-[2rem] overflow-hidden border border-white/10 shadow-[0_0_80px_rgba(0,0,0,0.8)] bg-zinc-950">
+            <AnimatePresence mode="wait" initial={false}>
               <motion.div key={activeService}
-                initial={{ opacity: 0, filter: 'blur(10px)', scale: 1.05 }}
+                initial={false}
                 animate={{ opacity: 1, filter: 'blur(0px)', scale: 1 }}
                 exit={{ opacity: 0, filter: 'blur(10px)' }}
                 transition={{ duration: 0.8, ease: "easeOut" }}
@@ -347,9 +353,13 @@ export default function HomeClient({
                     "https://images.unsplash.com/photo-1542751371-adc38448a05e?auto=format&fit=crop&q=80&w=1200",
                     "https://images.unsplash.com/photo-1611532736597-de2d4265fba3?auto=format&fit=crop&q=80&w=1200",
                     "https://images.unsplash.com/photo-1552820728-8b83bb6b773f?auto=format&fit=crop&q=80&w=1200",
-                    "https://images.unsplash.com/photo-1616509091215-57bbeb4b3f0e?auto=format&fit=crop&q=80&w=1200",
+                    "/images/what-we-create-motion-thumbnails.jpg",
                   ][activeService]}
-                  alt="Service preview" fill sizes="(max-width: 1280px) 50vw, 40vw" className="object-cover mix-blend-luminosity opacity-50" />
+                  alt={`${services[activeService].title} preview`}
+                  fill
+                  sizes="(max-width: 1280px) 100vw, 40vw"
+                  className={`object-cover transition-opacity duration-500 ${activeService === 3 ? "opacity-90" : "mix-blend-luminosity opacity-55"}`}
+                />
 
                 {/* Vignettes & Overlays */}
                 <div className="absolute inset-0 bg-gradient-to-t from-[#030303] via-transparent to-transparent opacity-90" />
@@ -364,7 +374,7 @@ export default function HomeClient({
                 </div>
 
                 <div className="absolute bottom-10 left-10 right-10">
-                  <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.3 }}>
+                  <motion.div initial={false} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.3 }}>
                     <p className="text-[10px] uppercase tracking-[0.4em] text-[#007fd4] font-black mb-2">{String(activeService + 1).padStart(2, '0')} // PROTOCOL</p>
                     <p className="text-2xl font-black text-white uppercase tracking-tight">{services[activeService].title}</p>
                   </motion.div>
@@ -380,7 +390,7 @@ export default function HomeClient({
       ══════════════════════════════════════════════ */}
       <section className="py-24 md:py-32 relative z-10 overflow-hidden bg-black border-y border-white/5">
         <div className="max-w-7xl mx-auto px-6 mb-16 flex flex-col md:flex-row md:items-end justify-between gap-8">
-          <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={staggerContainer}>
+          <motion.div initial={false} whileInView="visible" viewport={{ once: true }} variants={staggerContainer}>
             <motion.div variants={fadeUp} className="flex items-center gap-4 mb-4">
               <div className="w-12 h-1 bg-white" />
               <span className="text-white text-[10px] font-black uppercase tracking-[0.3em]">The Vault</span>
@@ -389,8 +399,8 @@ export default function HomeClient({
               Projects
             </motion.h2>
           </motion.div>
-          <motion.div initial={{ opacity: 0, x: 20 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }}>
-            <Link href="/projects" className="group flex items-center gap-3 bg-white/5 hover:bg-white/10 border border-white/10 px-6 py-3 rounded-full text-white transition-all text-xs uppercase tracking-widest font-black">
+          <motion.div initial={false} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }}>
+            <Link href="/projects" prefetch={false} className="group flex items-center gap-3 bg-white/5 hover:bg-white/10 border border-white/10 px-6 py-3 rounded-full text-white transition-all text-xs uppercase tracking-widest font-black">
               View All Projects <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
             </Link>
           </motion.div>
@@ -398,10 +408,9 @@ export default function HomeClient({
 
         <div className="max-w-[90rem] mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
           {featuredProjects.length > 0 ? featuredProjects.map((project, i) => (
-            <Link key={project.id} href={`/projects?project=${project.id}`} passHref legacyBehavior>
-              <motion.a initial={{ opacity: 0, y: 50 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-100px" }} transition={{ duration: 0.8, delay: i * 0.15 }}
-                className={`group relative bg-zinc-900 rounded-[1.5rem] overflow-hidden cursor-pointer block border border-white/10 hover:border-white/30 transition-colors shadow-2xl
-                    ${i % 2 === 1 ? 'md:mt-16' : ''} aspect-[16/10]`}>
+            <Link key={project.id} href={`/projects?project=${project.id}`} prefetch={false} className={`block ${i % 2 === 1 ? 'md:mt-16' : ''}`}>
+              <motion.div initial={false} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-100px" }} transition={{ duration: 0.8, delay: i * 0.15 }}
+                className="group relative bg-zinc-900 rounded-[1.5rem] overflow-hidden cursor-pointer block border border-white/10 hover:border-white/30 transition-colors shadow-2xl aspect-[16/10]">
 
                 {project.thumbnailUrl ? (
                   <Image src={cleanUrl(project.thumbnailUrl)} alt={project.title} fill sizes="(max-width: 768px) 100vw, 50vw"
@@ -440,7 +449,7 @@ export default function HomeClient({
                     <ArrowUpRight size={18} />
                   </div>
                 </div>
-              </motion.a>
+              </motion.div>
             </Link>
           )) : (
             <div className="col-span-2 text-center text-gray-500 py-20 border border-white/5 rounded-[1.5rem] bg-zinc-900/50">
@@ -458,7 +467,7 @@ export default function HomeClient({
         <div className="max-w-7xl mx-auto px-6">
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
             {stats.map((stat, i) => (
-              <motion.div key={i} initial={{ opacity: 0, scale: 0.95 }} whileInView={{ opacity: 1, scale: 1 }}
+              <motion.div key={i} initial={false} whileInView={{ opacity: 1, scale: 1 }}
                 viewport={{ once: true }} transition={{ duration: 0.5, delay: i * 0.1 }}
                 className="bg-white/[0.02] border border-white/5 p-6 md:p-8 rounded-[1.5rem] text-center hover:bg-white/[0.04] hover:border-white/10 transition-colors">
                 <h4 className="text-3xl md:text-4xl lg:text-5xl font-black text-white mb-2 tracking-tighter">
@@ -472,58 +481,14 @@ export default function HomeClient({
       </section>
 
       {/* ══════════════════════════════════════════════
-          CTA (Final Transmission)
+          FAQ (Turnaround, Formats & Pricing)
       ══════════════════════════════════════════════ */}
-      <section className="py-24 px-6 max-w-5xl mx-auto relative z-10">
-        <motion.div initial="hidden" whileInView="visible" viewport={{ once: true }} variants={fadeUp}
-          className="relative rounded-[2rem] overflow-hidden bg-gradient-to-br from-zinc-900 to-black border border-white/10 p-10 md:p-16 flex flex-col md:flex-row gap-12 items-center shadow-2xl">
+      <FaqSection />
 
-          {/* Internal Glows */}
-          <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-[#007fd4]/10 blur-[100px] rounded-full pointer-events-none" />
-          <div className="absolute bottom-0 left-0 w-[300px] h-[300px] bg-[#9c27b0]/10 blur-[100px] rounded-full pointer-events-none" />
-
-          <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/stardust.png')] opacity-[0.03] mix-blend-overlay pointer-events-none" />
-
-          <div className="md:w-[55%] relative z-10">
-            <div className="flex items-center gap-4 mb-6">
-              <div className="w-2.5 h-2.5 bg-red-500 rounded-full animate-pulse shadow-[0_0_10px_rgba(239,68,68,0.8)]" />
-              <span className="text-white text-[10px] font-black uppercase tracking-[0.3em]">Network Open</span>
-            </div>
-            <h2 className="text-4xl md:text-5xl lg:text-6xl font-black mb-6 uppercase tracking-tighter leading-none text-white">
-              Initiate<br />Contact
-            </h2>
-            <p className="text-gray-400 mb-8 font-light text-base leading-relaxed">
-              Secure a slot in our pipeline. Transmit your project scope, budget, and timeline. Our producers will respond within 24 hours.
-            </p>
-            <ul className="space-y-3">
-              {["End-to-End Encryption", "Priority Rendering Allocation", "Dedicated Lead Editor"].map((item, i) => (
-                <li key={i} className="flex items-center gap-3 text-xs text-gray-300 font-bold uppercase tracking-wider">
-                  <div className="w-6 h-6 rounded-full bg-white/5 border border-white/10 flex items-center justify-center text-[#007fd4]">
-                    <ArrowRight size={12} />
-                  </div>
-                  {item}
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          <div className="md:w-[45%] flex items-center justify-center relative z-10 w-full">
-            <Link href="/contact"
-              className="relative w-full max-w-[16rem] aspect-square bg-[#007fd4] hover:bg-white rounded-full flex flex-col items-center justify-center p-10 transition-all duration-700 group shadow-[0_0_40px_rgba(0,127,212,0.3)] hover:shadow-[0_0_60px_rgba(255,255,255,0.4)] overflow-hidden">
-              <div className="absolute inset-0 bg-[url('https://www.transparenttextures.com/patterns/carbon-fibre.png')] opacity-10 mix-blend-overlay" />
-
-              <div className="relative z-10 flex flex-col items-center text-white group-hover:text-black transition-colors duration-500">
-                <Plus size={36} className="mb-3 group-hover:rotate-90 transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)]" />
-                <span className="text-2xl font-black uppercase tracking-tighter mb-1 text-center leading-none">Book<br />Studio</span>
-              </div>
-
-              {/* Spinning text ring - pure css animation */}
-              <div className="absolute inset-3 border border-white/20 group-hover:border-black/10 rounded-full animate-[spin_10s_linear_infinite]" />
-              <div className="absolute inset-6 border border-white/10 group-hover:border-black/5 rounded-full animate-[spin_15s_linear_infinite_reverse]" />
-            </Link>
-          </div>
-        </motion.div>
-      </section>
+      {/* ══════════════════════════════════════════════
+          INITIATE CONTACT (Quick Project Brief)
+      ══════════════════════════════════════════════ */}
+      <InitiateContactSection />
     </div>
   );
 }
