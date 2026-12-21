@@ -9,9 +9,15 @@ import {
   Loader2,
   Mail,
   MapPin,
+  MessageCircle,
+  Phone,
   Send,
 } from "lucide-react";
 import VerifiedEmailField, { type EmailVerifyState } from "./VerifiedEmailField";
+import {
+  DEFAULT_PUBLIC_SITE_CONFIG,
+  type PublicSiteConfig,
+} from "@/lib/site-config-defaults";
 
 const SERVICE_OPTIONS = [
   { id: "gaming", label: "YouTube / Gaming" },
@@ -36,9 +42,16 @@ const TIMELINE_OPTIONS = [
   "Ongoing Monthly",
 ];
 
-const STUDIO_EMAIL = "Saifullahkhan0994@gmail.com";
+export default function InitiateContactSection({
+  siteConfig,
+}: {
+  siteConfig?: PublicSiteConfig;
+}) {
+  const studioEmail = siteConfig?.contactEmail || DEFAULT_PUBLIC_SITE_CONFIG.contactEmail;
+  const studioAddress = siteConfig?.contactAddress || DEFAULT_PUBLIC_SITE_CONFIG.contactAddress;
+  const studioPhone = siteConfig?.contactPhone?.trim() || "";
+  const discordUrl = siteConfig?.socialDiscord?.trim() || "";
 
-export default function InitiateContactSection() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [service, setService] = useState("gaming");
@@ -59,7 +72,7 @@ export default function InitiateContactSection() {
 
   const handleCopyEmail = async () => {
     try {
-      await navigator.clipboard.writeText(STUDIO_EMAIL);
+      await navigator.clipboard.writeText(studioEmail);
       setCopiedEmail(true);
       setTimeout(() => setCopiedEmail(false), 2000);
     } catch {
@@ -188,11 +201,11 @@ export default function InitiateContactSection() {
               <div className="flex flex-col gap-3">
                 <div className="flex items-center justify-between gap-3 py-3 border-b border-white/[0.08]">
                   <a
-                    href={`mailto:${STUDIO_EMAIL}`}
+                    href={`mailto:${studioEmail}`}
                     className="flex items-center gap-3 text-sm text-zinc-200 hover:text-white transition-colors min-w-0"
                   >
                     <Mail className="w-4 h-4 text-[#38bdf8] shrink-0" />
-                    <span className="truncate">{STUDIO_EMAIL}</span>
+                    <span className="truncate">{studioEmail}</span>
                   </a>
                   <button
                     type="button"
@@ -214,9 +227,31 @@ export default function InitiateContactSection() {
                   </button>
                 </div>
 
+                {studioPhone && (
+                  <a
+                    href={`tel:${studioPhone.replace(/[^\d+]/g, "")}`}
+                    className="flex items-center gap-3 text-xs sm:text-sm text-zinc-300 hover:text-white transition-colors"
+                  >
+                    <Phone className="w-4 h-4 text-[#38bdf8] shrink-0" />
+                    <span className="font-mono tabular-nums">{studioPhone}</span>
+                  </a>
+                )}
+
+                {discordUrl && (
+                  <a
+                    href={discordUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center gap-3 text-xs sm:text-sm text-zinc-300 hover:text-white transition-colors"
+                  >
+                    <MessageCircle className="w-4 h-4 text-[#38bdf8] shrink-0" />
+                    <span>Join our Discord server</span>
+                  </a>
+                )}
+
                 <div className="flex items-center gap-3 text-xs sm:text-sm text-zinc-400 pt-1">
                   <MapPin className="w-4 h-4 text-zinc-500 shrink-0" />
-                  <span>New Delhi, India · Serving creators & brands worldwide</span>
+                  <span>{studioAddress} · Serving creators &amp; brands worldwide</span>
                 </div>
               </div>
 

@@ -83,6 +83,9 @@ export function AdminStoreProvider({
           assets: mergeById(baseState.assets, parsed.assets),
           redirects: mergeById(baseState.redirects, parsed.redirects),
           portfolio: mergeById(baseState.portfolio, parsed.portfolio),
+          // Keep live database catalog authoritative so deletions/edits reflect immediately
+          services: baseState.services,
+          packages: baseState.packages,
           // Preserve real env-derived integration configuration flags
           integrations: baseState.integrations,
           // Preserve admin role/permission edits from v2 storage

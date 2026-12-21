@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import { PublicChromeTop, PublicChromeBottom } from "@/components/AppChrome";
+import { getPublicSiteConfig } from "@/lib/public-site-config";
 
 // Google Analytics 4 - monitoring your website traffic
 // Uncomment and add your G-ID below to enable GA4 tracking
@@ -63,11 +64,12 @@ export const metadata: Metadata = {
   }
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const siteConfig = await getPublicSiteConfig();
   const organizationSchema = {
     "@context": "https://schema.org",
     "@type": "Organization",
@@ -152,7 +154,7 @@ export default function RootLayout({
         <main className="flex-1">
           {children}
         </main>
-        <PublicChromeBottom />
+        <PublicChromeBottom siteConfig={siteConfig} />
       </body>
     </html>
   );

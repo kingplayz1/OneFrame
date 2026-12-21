@@ -1,5 +1,8 @@
 import type { Metadata } from "next";
 import ServicesClient from "./ServicesClient";
+import { getPublicServicesCatalog } from "@/lib/public-services-catalog";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Video Editing Services & Pricing | OneFrame Studios",
@@ -48,6 +51,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ServicesPage() {
-  return <ServicesClient />;
+export default async function ServicesPage() {
+  const { services, packages } = await getPublicServicesCatalog();
+  return <ServicesClient services={services} packages={packages} />;
 }

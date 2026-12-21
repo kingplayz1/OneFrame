@@ -6,6 +6,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import CustomCursor from "@/components/CustomCursor";
 import SoundEffects from "@/components/SoundEffects";
+import type { PublicSiteConfig } from "@/lib/site-config-defaults";
 
 export function PublicChromeTop() {
   const pathname = usePathname();
@@ -38,9 +39,9 @@ export function PublicChromeTop() {
   );
 }
 
-export function PublicChromeBottom() {
+export function PublicChromeBottom({ siteConfig }: { siteConfig?: PublicSiteConfig }) {
   const pathname = usePathname();
   const isWorkspace = pathname?.startsWith("/admin") || pathname?.startsWith("/portal");
   if (isWorkspace) return null;
-  return <Footer />;
+  return <Footer siteConfig={siteConfig} />;
 }

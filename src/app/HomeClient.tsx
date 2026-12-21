@@ -7,23 +7,20 @@ import {
   ArrowRight, ArrowUpRight, ChevronDown
 } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
-import { motion, useScroll, useTransform, AnimatePresence } from "framer-motion";
+import { motion, MotionConfig, useScroll, useTransform, AnimatePresence } from "framer-motion";
 import FaqSection from "@/components/FaqSection";
 import InitiateContactSection from "@/components/InitiateContactSection";
+import {
+  HeroEntrance,
+  RevealBlock,
+  ScrollProgressRail,
+  StaggerGrid,
+  StaggerItem,
+} from "@/components/MotionPrimitives";
+import type { PublicSiteConfig } from "@/lib/site-config-defaults";
 
-/* ── Animation variants ── */
-const fadeUp: any = {
-  hidden: { opacity: 0, y: 50 },
-  visible: (i: number) => ({
-    opacity: 1, y: 0,
-    transition: { delay: i * 0.1, duration: 1, ease: [0.16, 1, 0.3, 1] }
-  })
-};
-
-const staggerContainer: any = {
-  hidden: { opacity: 0 },
-  visible: { opacity: 1, transition: { staggerChildren: 0.15 } }
-};
+/* ── Animation easing ── */
+const STUDIO_EASE = [0.16, 1, 0.3, 1] as const;
 
 
 /* ── Animated counter ── */
@@ -87,22 +84,25 @@ type FeaturedProject = {
 export default function HomeClient({
   featuredProjects,
   teamCount,
-  projectCount
+  projectCount,
+  siteConfig,
 }: {
   featuredProjects: FeaturedProject[],
   teamCount: number,
-  projectCount: number
+  projectCount: number,
+  siteConfig?: PublicSiteConfig,
 }) {
   const [isPlaying, setIsPlaying] = useState(false);
   const [timecode, setTimecode] = useState("00:00:00:00");
+  const [playheadPct, setPlayheadPct] = useState(33.3);
   const [activeService, setActiveService] = useState(0);
   const heroRef = useRef<HTMLDivElement>(null);
 
   const { scrollYProgress } = useScroll({ target: heroRef, offset: ["start start", "end start"] });
-  const heroOpacity = useTransform(scrollYProgress, [0, 0.7], [1, 0]);
-  const heroY = useTransform(scrollYProgress, [0, 1], ["0%", "30%"]);
-  // Reduced scale transform to avoid the "too zoom" feeling
-  const heroScale = useTransform(scrollYProgress, [0, 1], [1, 1.02]);
+  const heroOpacity = useTransform(scrollYProgress, [0, 0.72], [1, 0]);
+  const heroTextY = useTransform(scrollYProgress, [0, 1], [0, 72]);
+  const heroY = useTransform(scrollYProgress, [0, 1], ["0%", "28%"]);
+  const heroScale = useTransform(scrollYProgress, [0, 1], [1, 1.04]);
 
   const stats = [
     { value: `${projectCount && projectCount > 0 ? projectCount : 50}+`, label: "Projects Mastered" },
@@ -111,7 +111,7 @@ export default function HomeClient({
     { value: "< 24h", label: "Typical Turnaround" },
   ];
 
-  /* Timecode */
+  /* Timecode & animated scrubber playhead */
   useEffect(() => {
     let interval: NodeJS.Timeout;
     if (isPlaying) {
@@ -121,13 +121,16 @@ export default function HomeClient({
         if (f >= 24) { f = 0; s++; }
         if (s >= 60) { s = 0; m++; }
         setTimecode(`01:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}:${String(f).padStart(2, '0')}`);
+        setPlayheadPct((prev) => (prev >= 98 ? 4 : prev + 0.35));
       }, 1000 / 24);
     }
     return () => clearInterval(interval);
   }, [isPlaying]);
 
   return (
+    <MotionConfig reducedMotion="user">
     <div className="w-full bg-[#030303] text-white selection:bg-[#007fd4] selection:text-white font-sans">
+      <ScrollProgressRail />
 
       {/* ── Global Cinematic Grain ── */}
       <div className="fixed inset-0 z-50 pointer-events-none opacity-[0.04] mix-blend-overlay"
@@ -172,48 +175,63 @@ export default function HomeClient({
         </div>
 
         {/* Hero Central Content */}
-        <motion.div className="relative z-10 text-center px-4 max-w-5xl mx-auto flex flex-col items-center mt-12" style={{ opacity: heroOpacity }}>
+        <motion.div className="relative z-10 text-center px-4 max-w-5xl mx-auto flex flex-col items-center mt-12" style={{ opacity: heroOpacity, y: heroTextY }}>
 
-          <motion.div custom={0} initial={false} animate="visible" variants={fadeUp} className="mb-6 flex items-center justify-center gap-3">
-            <div className="h-[1px] w-12 bg-gradient-to-r from-transparent to-[#007fd4]" />
+          <HeroEntrance delay={0.05} y={16} className="mb-6 flex items-center justify-center gap-3">
+            <motion.div
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={{ duration: 0.7, ease: STUDIO_EASE }}
+              className="h-[1px] w-12 origin-right bg-gradient-to-r from-transparent to-[#007fd4]"
+            />
             <span className="text-[#007fd4] text-[10px] md:text-xs font-bold tracking-[0.4em] uppercase">Post-Production Studio</span>
-            <div className="h-[1px] w-12 bg-gradient-to-l from-transparent to-[#007fd4]" />
-          </motion.div>
+            <motion.div
+              initial={{ scaleX: 0 }}
+              animate={{ scaleX: 1 }}
+              transition={{ duration: 0.7, ease: STUDIO_EASE }}
+              className="h-[1px] w-12 origin-left bg-gradient-to-l from-transparent to-[#007fd4]"
+            />
+          </HeroEntrance>
 
-          {/* Scaled down the massive font size */}
-          <motion.h1 custom={1} initial={false} animate="visible" variants={fadeUp}
-            className="text-6xl sm:text-7xl md:text-8xl lg:text-[9rem] font-black uppercase tracking-tighter leading-[0.85] text-white drop-shadow-2xl">
-            One<span className="bg-[#007fd4] text-white rounded-md px-2">Frame</span>
-          </motion.h1>
+          <HeroEntrance delay={0.14} y={28}>
+            <h1 className="text-6xl sm:text-7xl md:text-8xl lg:text-[9rem] font-black uppercase tracking-tighter leading-[0.85] text-white drop-shadow-2xl">
+              One<span className="text-transparent bg-clip-text bg-gradient-to-br from-gray-200 via-gray-500 to-gray-800">Frame</span>
+            </h1>
+          </HeroEntrance>
 
-          <motion.p custom={2} initial={false} animate="visible" variants={fadeUp}
-            className="text-sm md:text-base lg:text-lg text-gray-400 font-light tracking-wide mt-8 max-w-2xl mx-auto leading-relaxed">
-            We architect cinematic realities. A collective of rogue editors and color scientists operating at the absolute bleeding edge of digital media.
-          </motion.p>
+          <HeroEntrance delay={0.26} y={20}>
+            <p className="text-sm md:text-base lg:text-lg text-gray-400 font-light tracking-wide mt-8 max-w-2xl mx-auto leading-relaxed">
+              We architect cinematic realities. A collective of rogue editors and color scientists operating at the absolute bleeding edge of digital media.
+            </p>
+          </HeroEntrance>
 
           {/* CTA Buttons */}
-          <motion.div custom={3} initial={false} animate="visible" variants={fadeUp} className="flex flex-col sm:flex-row items-center justify-center gap-6 mt-12">
-            <Link href="/projects" prefetch={false}
-              className="group relative overflow-hidden flex items-center gap-3 bg-white text-black font-black uppercase tracking-widest px-8 py-4 rounded-xl transition-all duration-500 hover:scale-105 hover:shadow-[0_0_40px_rgba(255,255,255,0.3)]">
-              <span className="relative z-10 flex items-center gap-3">
-                Explore Vault <Play size={16} className="fill-current" />
-              </span>
-              <div className="absolute inset-0 bg-[#007fd4] transform scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500 z-0" />
-              <span className="absolute z-10 flex items-center gap-3 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                Explore Vault <Play size={16} className="fill-current" />
-              </span>
-            </Link>
+          <HeroEntrance delay={0.38} y={18} className="flex flex-col sm:flex-row items-center justify-center gap-6 mt-12">
+            <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.98 }} transition={{ duration: 0.2 }}>
+              <Link href="/projects" prefetch={false}
+                className="group relative overflow-hidden flex items-center gap-3 bg-white text-black font-black uppercase tracking-widest px-8 py-4 rounded-xl transition-shadow duration-300 hover:shadow-[0_0_40px_rgba(255,255,255,0.3)]">
+                <span className="relative z-10 flex items-center gap-3">
+                  Explore Vault <Play size={16} className="fill-current" />
+                </span>
+                <div className="absolute inset-0 bg-[#007fd4] transform scale-x-0 group-hover:scale-x-100 origin-left transition-transform duration-500 z-0" />
+                <span className="absolute z-10 flex items-center gap-3 text-white opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                  Explore Vault <Play size={16} className="fill-current" />
+                </span>
+              </Link>
+            </motion.div>
 
-            <Link href="/contact" prefetch={false}
-              className="group flex items-center gap-3 bg-transparent border border-white/20 hover:border-white/60 hover:bg-white/5 text-white font-black uppercase tracking-widest px-8 py-4 rounded-xl transition-all duration-300 backdrop-blur-md">
-              Book Studio <ArrowUpRight size={18} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
-            </Link>
-          </motion.div>
+            <motion.div whileHover={{ scale: 1.03 }} whileTap={{ scale: 0.98 }} transition={{ duration: 0.2 }}>
+              <Link href="/#contact" prefetch={false}
+                className="group flex items-center gap-3 bg-transparent border border-white/20 hover:border-white/60 hover:bg-white/5 text-white font-black uppercase tracking-widest px-8 py-4 rounded-xl transition-colors duration-300 backdrop-blur-md">
+                Book Studio <ArrowUpRight size={18} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform" />
+              </Link>
+            </motion.div>
+          </HeroEntrance>
         </motion.div>
 
         {/* Scroll Indicator */}
-        <motion.div initial={false} animate={{ opacity: 0.5 }} transition={{ duration: 0.6 }}
-          className="absolute bottom-32 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2 opacity-50">
+        <motion.div initial={{ opacity: 0 }} animate={{ opacity: 0.55 }} transition={{ duration: 0.8, delay: 0.6 }}
+          className="absolute bottom-32 left-1/2 -translate-x-1/2 z-10 flex flex-col items-center gap-2">
           <span className="text-[9px] uppercase tracking-[0.3em] font-mono">Scroll</span>
           <ChevronDown size={16} className="animate-bounce" />
         </motion.div>
@@ -244,12 +262,18 @@ export default function HomeClient({
             {/* Track background lines */}
             <div className="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAiIGhlaWdodD0iMTAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3QgeD0iMCIgeT0iNCIgd2lkdGg9IjEiIGhlaWdodD0iMiIgZmlsbD0iIzMzMyIvPjwvc3ZnPg==')] opacity-40" />
             <div className="absolute left-0 right-0 h-1.5 bg-white/10 rounded-full overflow-hidden">
-              <div className="h-full bg-[#007fd4] w-1/3 relative shadow-[0_0_10px_#007fd4]">
+              <div
+                className="h-full bg-[#007fd4] relative shadow-[0_0_10px_#007fd4] transition-[width] duration-75"
+                style={{ width: `${playheadPct}%` }}
+              >
                 <div className="absolute right-0 top-0 bottom-0 w-24 bg-gradient-to-r from-transparent to-white/80" />
               </div>
             </div>
             {/* Playhead */}
-            <div className="absolute top-0 bottom-0 w-0.5 bg-white left-1/3 shadow-[0_0_15px_#fff]">
+            <div
+              className="absolute top-0 bottom-0 w-0.5 bg-white shadow-[0_0_15px_#fff] transition-[left] duration-75"
+              style={{ left: `${playheadPct}%` }}
+            >
               <div className="absolute -top-5 left-1/2 -translate-x-1/2 text-[9px] text-black font-black bg-white px-1.5 py-0.5 rounded shadow-lg">
                 {timecode.split(':')[3]}
               </div>
@@ -288,38 +312,44 @@ export default function HomeClient({
 
         <div className="max-w-7xl mx-auto px-6 grid grid-cols-1 xl:grid-cols-2 gap-16 md:gap-20 items-center">
 
-          <motion.div initial={false} whileInView="visible" viewport={{ once: true, margin: "-100px" }} variants={staggerContainer} className="relative z-10">
-            <motion.div variants={fadeUp} custom={0} className="flex items-center gap-4 mb-6">
+          <RevealBlock className="relative z-10">
+            <div className="flex items-center gap-4 mb-6">
               <div className="w-12 h-1 bg-[#007fd4]" />
-              <span className="text-[#007fd4] text-[10px] font-black uppercase tracking-[0.3em]">Infrastructure</span>
-            </motion.div>
-            <motion.h2 custom={0} variants={fadeUp} className="text-4xl md:text-5xl lg:text-6xl font-black mb-8 uppercase tracking-tighter leading-none">
+              <span className="text-[#007fd4] text-[10px] font-black uppercase tracking-[0.3em]">Capabilities</span>
+            </div>
+            <h2 className="text-4xl md:text-5xl lg:text-6xl font-black mb-8 uppercase tracking-tighter leading-none">
               What We<br />Create
-            </motion.h2>
-            <motion.p custom={1} variants={fadeUp} className="text-gray-400 text-base md:text-lg mb-12 max-w-lg font-light leading-relaxed">
+            </h2>
+            <p className="text-gray-400 text-base md:text-lg mb-12 max-w-lg font-light leading-relaxed">
               From high-octane gaming montages to cinematic short films — we craft edits that dominate feeds, grow channels, and leave audiences wanting more.
-            </motion.p>
+            </p>
 
             <div className="space-y-4 relative">
               {/* Active glow indicator line */}
-              <div
-                className="absolute left-0 w-1 bg-[#007fd4] rounded-full transition-all duration-500 ease-out z-10 shadow-[0_0_15px_#007fd4]"
+              <motion.div
+                layout
+                transition={{ type: "spring", stiffness: 280, damping: 28 }}
+                className="absolute left-0 w-1 bg-[#007fd4] rounded-full z-10 shadow-[0_0_15px_#007fd4]"
                 style={{ top: `${activeService * 25}%`, height: '25%' }}
               />
               <div className="absolute left-0 top-0 bottom-0 w-1 bg-white/5 rounded-full" />
 
               {services.map((s, i) => (
-                <motion.div key={i} custom={i + 2} variants={fadeUp}
+                <motion.div key={i}
+                  initial={{ opacity: 0, x: -16 }}
+                  whileInView={{ opacity: 1, x: 0 }}
+                  viewport={{ once: true, amount: "some" }}
+                  transition={{ duration: 0.55, delay: i * 0.07, ease: STUDIO_EASE }}
                   onMouseEnter={() => setActiveService(i)}
                   onClick={() => setActiveService(i)}
                   role="button"
                   tabIndex={0}
                   onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); setActiveService(i); } }}
-                  className={`pl-8 pr-6 py-6 rounded-2xl cursor-pointer transition-all duration-500 flex items-start gap-6 group outline-none focus-visible:ring-1 focus-visible:ring-[#007fd4]
+                  className={`pl-8 pr-6 py-6 rounded-2xl cursor-pointer transition-all duration-300 flex items-start gap-6 group outline-none focus-visible:ring-1 focus-visible:ring-[#007fd4]
                     ${activeService === i
                       ? 'bg-gradient-to-r from-white/5 to-transparent'
                       : 'hover:bg-white/[0.02]'}`}>
-                  <div className={`p-3 rounded-2xl transition-all duration-500 mt-1
+                  <div className={`p-3 rounded-2xl transition-all duration-300 mt-1
                     ${activeService === i ? 'bg-[#007fd4] text-white shadow-[0_0_20px_rgba(0,127,212,0.5)] scale-110' : 'bg-white/5 text-gray-500 group-hover:bg-white/10 group-hover:text-gray-300'}`}>
                     {s.icon}
                   </div>
@@ -327,7 +357,7 @@ export default function HomeClient({
                     <h3 className={`text-lg font-black uppercase tracking-wider transition-colors duration-300 
                       ${activeService === i ? 'text-white' : 'text-gray-500 group-hover:text-gray-300'}`}>{s.title}</h3>
 
-                    <div className={`grid transition-all duration-500 ease-in-out overflow-hidden
+                    <div className={`grid transition-all duration-400 ease-out overflow-hidden
                       ${activeService === i ? 'grid-rows-[1fr] opacity-100 mt-2' : 'grid-rows-[0fr] opacity-0 mt-0'}`}>
                       <p className="text-gray-400 text-sm md:text-base font-light leading-relaxed overflow-hidden">
                         {s.desc}
@@ -337,16 +367,16 @@ export default function HomeClient({
                 </motion.div>
               ))}
             </div>
-          </motion.div>
+          </RevealBlock>
 
           {/* Right: Premium Cinematic Preview */}
-          <div className="relative aspect-[4/3] md:aspect-[4/5] rounded-[2rem] overflow-hidden border border-white/10 shadow-[0_0_80px_rgba(0,0,0,0.8)] bg-zinc-950">
-            <AnimatePresence mode="wait" initial={false}>
+          <RevealBlock delay={0.12} className="relative aspect-[4/3] md:aspect-[4/5] rounded-[2rem] overflow-hidden border border-white/10 shadow-[0_0_80px_rgba(0,0,0,0.8)] bg-zinc-950">
+            <AnimatePresence mode="wait">
               <motion.div key={activeService}
-                initial={false}
-                animate={{ opacity: 1, filter: 'blur(0px)', scale: 1 }}
-                exit={{ opacity: 0, filter: 'blur(10px)' }}
-                transition={{ duration: 0.8, ease: "easeOut" }}
+                initial={{ opacity: 0, scale: 1.04 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.98 }}
+                transition={{ duration: 0.5, ease: STUDIO_EASE }}
                 className="absolute inset-0">
                 <Image
                   src={[
@@ -365,23 +395,15 @@ export default function HomeClient({
                 <div className="absolute inset-0 bg-gradient-to-t from-[#030303] via-transparent to-transparent opacity-90" />
                 <div className="absolute inset-0 bg-gradient-to-tr from-[#007fd4]/20 to-transparent mix-blend-overlay" />
 
-                {/* HUD Elements on Image */}
-                <div className="absolute top-8 left-8 flex flex-col gap-2 opacity-50">
-                  <div className="w-8 h-8 border border-white/30 rounded-full flex items-center justify-center">
-                    <div className="w-1 h-1 bg-white rounded-full" />
-                  </div>
-                  <div className="w-px h-12 bg-white/30 ml-4" />
-                </div>
-
                 <div className="absolute bottom-10 left-10 right-10">
-                  <motion.div initial={false} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.3 }}>
-                    <p className="text-[10px] uppercase tracking-[0.4em] text-[#007fd4] font-black mb-2">{String(activeService + 1).padStart(2, '0')} // PROTOCOL</p>
+                  <motion.div initial={{ y: 12, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ duration: 0.45, delay: 0.08, ease: STUDIO_EASE }}>
+                    <p className="text-[10px] uppercase tracking-[0.35em] text-[#38bdf8] font-bold mb-2">{String(activeService + 1).padStart(2, '0')} · {services[activeService].title}</p>
                     <p className="text-2xl font-black text-white uppercase tracking-tight">{services[activeService].title}</p>
                   </motion.div>
                 </div>
               </motion.div>
             </AnimatePresence>
-          </div>
+          </RevealBlock>
         </div>
       </section>
 
@@ -390,26 +412,29 @@ export default function HomeClient({
       ══════════════════════════════════════════════ */}
       <section className="py-24 md:py-32 relative z-10 overflow-hidden bg-black border-y border-white/5">
         <div className="max-w-7xl mx-auto px-6 mb-16 flex flex-col md:flex-row md:items-end justify-between gap-8">
-          <motion.div initial={false} whileInView="visible" viewport={{ once: true }} variants={staggerContainer}>
-            <motion.div variants={fadeUp} className="flex items-center gap-4 mb-4">
+          <RevealBlock>
+            <div className="flex items-center gap-4 mb-4">
               <div className="w-12 h-1 bg-white" />
               <span className="text-white text-[10px] font-black uppercase tracking-[0.3em]">The Vault</span>
-            </motion.div>
-            <motion.h2 variants={fadeUp} className="text-4xl md:text-5xl lg:text-6xl font-black uppercase tracking-tighter text-white">
+            </div>
+            <h2 className="text-4xl md:text-5xl lg:text-6xl font-black uppercase tracking-tighter text-white">
               Projects
-            </motion.h2>
-          </motion.div>
-          <motion.div initial={false} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true }} transition={{ duration: 0.6 }}>
+            </h2>
+          </RevealBlock>
+          <RevealBlock delay={0.1}>
             <Link href="/projects" prefetch={false} className="group flex items-center gap-3 bg-white/5 hover:bg-white/10 border border-white/10 px-6 py-3 rounded-full text-white transition-all text-xs uppercase tracking-widest font-black">
               View All Projects <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
             </Link>
-          </motion.div>
+          </RevealBlock>
         </div>
 
-        <div className="max-w-[90rem] mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
+        <StaggerGrid stagger={0.1} className="max-w-[90rem] mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-10">
           {featuredProjects.length > 0 ? featuredProjects.map((project, i) => (
-            <Link key={project.id} href={`/projects?project=${project.id}`} prefetch={false} className={`block ${i % 2 === 1 ? 'md:mt-16' : ''}`}>
-              <motion.div initial={false} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, margin: "-100px" }} transition={{ duration: 0.8, delay: i * 0.15 }}
+            <StaggerItem key={project.id} y={32} className={i % 2 === 1 ? 'md:mt-16' : ''}>
+            <Link href={`/projects?project=${project.id}`} prefetch={false} className="block">
+              <motion.div
+                whileHover={{ y: -6 }}
+                transition={{ duration: 0.35, ease: STUDIO_EASE }}
                 className="group relative bg-zinc-900 rounded-[1.5rem] overflow-hidden cursor-pointer block border border-white/10 hover:border-white/30 transition-colors shadow-2xl aspect-[16/10]">
 
                 {project.thumbnailUrl ? (
@@ -436,7 +461,7 @@ export default function HomeClient({
                       <span className="w-1.5 h-1.5 bg-[#007fd4] rounded-full" />
                       {project.category}
                     </p>
-                    <h3 className="text-2xl md:text-3xl lg:text-4xl font-black text-white uppercase tracking-tighter truncate leading-none mb-1">
+                    <h3 className="text-2xl md:text-3xl lg:text-4xl font-black text-white uppercase tracking-tighter truncate leading-none mb-1 group-hover:text-transparent group-hover:bg-clip-text group-hover:bg-gradient-to-r group-hover:from-white group-hover:to-gray-400">
                       {project.title}
                     </h3>
                     {project.editor && (
@@ -451,13 +476,14 @@ export default function HomeClient({
                 </div>
               </motion.div>
             </Link>
+            </StaggerItem>
           )) : (
             <div className="col-span-2 text-center text-gray-500 py-20 border border-white/5 rounded-[1.5rem] bg-zinc-900/50">
               <Film size={40} className="mx-auto mb-4 opacity-50" />
               <p className="font-mono text-sm uppercase tracking-widest">No featured projects yet.</p>
             </div>
           )}
-        </div>
+        </StaggerGrid>
       </section>
 
       {/* ══════════════════════════════════════════════
@@ -465,30 +491,38 @@ export default function HomeClient({
       ══════════════════════════════════════════════ */}
       <section className="py-20 relative z-10 bg-[#030303]">
         <div className="max-w-7xl mx-auto px-6">
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
+          <StaggerGrid stagger={0.07} className="grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-8">
             {stats.map((stat, i) => (
-              <motion.div key={i} initial={false} whileInView={{ opacity: 1, scale: 1 }}
-                viewport={{ once: true }} transition={{ duration: 0.5, delay: i * 0.1 }}
-                className="bg-white/[0.02] border border-white/5 p-6 md:p-8 rounded-[1.5rem] text-center hover:bg-white/[0.04] hover:border-white/10 transition-colors">
-                <h4 className="text-3xl md:text-4xl lg:text-5xl font-black text-white mb-2 tracking-tighter">
-                  <Counter to={stat.value.replace(/\D/g, '') || stat.value} suffix={stat.value.replace(/[\d]/g, '')} />
-                </h4>
-                <p className="text-[10px] uppercase tracking-[0.2em] text-gray-400 font-bold">{stat.label}</p>
-              </motion.div>
+              <StaggerItem key={i} y={18}>
+                <motion.div
+                  whileHover={{ y: -3 }}
+                  transition={{ duration: 0.25 }}
+                  className="bg-white/[0.02] border border-white/5 p-6 md:p-8 rounded-[1.5rem] text-center hover:bg-white/[0.04] hover:border-white/10 transition-colors">
+                  <h4 className="text-3xl md:text-4xl lg:text-5xl font-black text-white mb-2 tracking-tighter tabular-nums">
+                    <Counter to={stat.value.replace(/\D/g, '') || stat.value} suffix={stat.value.replace(/[\d]/g, '')} />
+                  </h4>
+                  <p className="text-[10px] uppercase tracking-[0.2em] text-gray-400 font-bold">{stat.label}</p>
+                </motion.div>
+              </StaggerItem>
             ))}
-          </div>
+          </StaggerGrid>
         </div>
       </section>
 
       {/* ══════════════════════════════════════════════
           FAQ (Turnaround, Formats & Pricing)
       ══════════════════════════════════════════════ */}
-      <FaqSection />
+      <RevealBlock y={28}>
+        <FaqSection />
+      </RevealBlock>
 
       {/* ══════════════════════════════════════════════
           INITIATE CONTACT (Quick Project Brief)
       ══════════════════════════════════════════════ */}
-      <InitiateContactSection />
+      <RevealBlock y={28}>
+        <InitiateContactSection siteConfig={siteConfig} />
+      </RevealBlock>
     </div>
+    </MotionConfig>
   );
 }

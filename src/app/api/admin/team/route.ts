@@ -5,7 +5,7 @@ import { requireAdminApi } from "@/lib/auth-guard";
 const editorFields = (body: Record<string, unknown>) => ({
   name: body.name as string,
   slug: body.slug as string,
-  roleId: body.roleId as string,
+  role: body.role as string,
   bio: (body.bio as string) || null,
   software: (body.software as string[]) || [],
   specialties: (body.specialties as string[]) || [],

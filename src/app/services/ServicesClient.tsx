@@ -3,262 +3,51 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, Check, ArrowUpRight } from "lucide-react";
+import type { PackageRecord, ServiceRecord } from "@/lib/admin/types";
+import {
+  PUBLIC_SERVICE_CATEGORIES,
+  formatServicePriceRange,
+  normalizePublicCategory,
+  resolveContactServiceSlug,
+  type PublicServiceCategory,
+} from "@/lib/services-catalog-defaults";
 
-type ServiceCategory =
-  | "All"
-  | "Video Editing"
-  | "Short-Form"
-  | "Finishing & VFX"
-  | "Design & Branding";
+type ServiceCategory = "All" | PublicServiceCategory;
 
-interface ServiceItem {
-  id: string;
-  contactService: string;
-  category: Exclude<ServiceCategory, "All">;
-  title: string;
-  summary: string;
-  price: string;
-  unit: string;
-  turnaround: string;
-  revisions: string;
-  deliverables: string[];
+interface ServicesClientProps {
+  services: ServiceRecord[];
+  packages: PackageRecord[];
 }
 
-const CATEGORIES: ServiceCategory[] = [
-  "All",
-  "Video Editing",
-  "Short-Form",
-  "Finishing & VFX",
-  "Design & Branding",
-];
+const CATEGORIES: ServiceCategory[] = ["All", ...PUBLIC_SERVICE_CATEGORIES];
 
 const PILLARS = [
   {
     index: "01",
     title: "Long-Form & Gaming",
     caption: "Retention-paced cuts, audio mix & sound design",
-    price: "From ₹550 / 5 min",
+    fallbackPrice: "From ₹550 / 5 min",
     image: "/images/services-editing-suite.jpg",
     alt: "OneFrame Studios dual-monitor video editing workstation",
-    filter: "Video Editing" as ServiceCategory,
+    filter: "Video Editing" as PublicServiceCategory,
   },
   {
     index: "02",
     title: "Short-Form & Motion",
     caption: "Vertical hooks, kinetic captions & Reels pacing",
-    price: "From ₹250 / clip",
+    fallbackPrice: "From ₹250 / clip",
     image: "/images/services-shortform-motion.jpg",
     alt: "Vertical short-form editing and motion design studio desk",
-    filter: "Short-Form" as ServiceCategory,
+    filter: "Short-Form" as PublicServiceCategory,
   },
   {
     index: "03",
     title: "Color & Finishing",
     caption: "Custom LUTs, HDR mastering & clean compositing",
-    price: "From ₹1,200 / project",
+    fallbackPrice: "From ₹1,200 / project",
     image: "/images/services-color-grading.jpg",
     alt: "Color grading control console inside darkened mastering suite",
-    filter: "Finishing & VFX" as ServiceCategory,
-  },
-];
-
-const SERVICES: ServiceItem[] = [
-  {
-    id: "youtube-gaming",
-    contactService: "gaming",
-    category: "Video Editing",
-    title: "YouTube & Gaming Edits",
-    summary:
-      "Tight storytelling built around audience retention. Raw stream recordings and long-form footage shaped with clean pacing, memes, SFX, and balanced dialogue.",
-    price: "₹550 – ₹850",
-    unit: "per 5 min",
-    turnaround: "48–72 hours",
-    revisions: "2 revisions",
-    deliverables: [
-      "Story arc & retention pacing",
-      "Dynamic zooms, cuts & clean transitions",
-      "Sound effects & -14 LUFS audio mix",
-      "1080p or 4K H.265 YouTube master",
-    ],
-  },
-  {
-    id: "cinematic-editing",
-    contactService: "cinematic",
-    category: "Video Editing",
-    title: "Cinematic & Brand Editing",
-    summary:
-      "Narrative-driven edits for brand launches, commercials, documentaries, and hero montages with deliberate rhythm, licensed score, and polished sound design.",
-    price: "₹2,500",
-    unit: "per min",
-    turnaround: "4–7 business days",
-    revisions: "2 revisions",
-    deliverables: [
-      "Custom narrative assembly & beat sync",
-      "Layered cinematic SFX & risers",
-      "Base color match & filmic grade",
-      "4K master + social cutdown ready",
-    ],
-  },
-  {
-    id: "shorts-reels",
-    contactService: "shorts",
-    category: "Short-Form",
-    title: "Shorts, Reels & TikToks",
-    summary:
-      "Scroll-stopping vertical clips engineered for the first three seconds. Clean animated captions, punchy pacing, and platform-safe framing for daily posting.",
-    price: "₹250 – ₹300",
-    unit: "per clip",
-    turnaround: "Under 24 hours",
-    revisions: "2 revisions",
-    deliverables: [
-      "9:16 framing & hook restructuring",
-      "Custom styled kinetic subtitles",
-      "Trending SFX & music sync",
-      "Watermark-free 1080×1920 60fps MP4",
-    ],
-  },
-  {
-    id: "stream-highlights",
-    contactService: "highlights",
-    category: "Short-Form",
-    title: "Stream Highlights & Clips",
-    summary:
-      "Turn multi-hour Twitch or YouTube streams into sharp highlight reels or batches of viral clip candidates without sorting footage yourself.",
-    price: "₹450 – ₹900",
-    unit: "per cut",
-    turnaround: "24–48 hours",
-    revisions: "2 revisions",
-    deliverables: [
-      "Best-moment selection from full VODs",
-      "Facecam framing & HUD clarity",
-      "Subtitles, callouts & clean SFX",
-      "Ready for YouTube or vertical feeds",
-    ],
-  },
-  {
-    id: "color-grading",
-    contactService: "color-vfx",
-    category: "Finishing & VFX",
-    title: "Color Grading & Look Dev",
-    summary:
-      "Consistent exposure, natural skin tones, and cohesive mood across every camera angle using calibrated DaVinci Resolve node pipelines.",
-    price: "From ₹1,200",
-    unit: "per project",
-    turnaround: "24–48 hours",
-    revisions: "2 revisions",
-    deliverables: [
-      "LOG / RAW conversion & shot matching",
-      "Custom look development & LUTs",
-      "Skin-tone balancing & noise reduction",
-      "Rec.709 web or ProRes 422 master",
-    ],
-  },
-  {
-    id: "vfx-motion",
-    contactService: "motion",
-    category: "Finishing & VFX",
-    title: "VFX, Compositing & Motion",
-    summary:
-      "Clean 2D/3D camera tracking, green-screen keying, rotoscoping, title sequences, and custom lower-thirds built directly inside your final cut.",
-    price: "From ₹1,500",
-    unit: "per scope",
-    turnaround: "2–4 days",
-    revisions: "2 revisions",
-    deliverables: [
-      "Rotoscoping & object cleanup",
-      "2D/3D planar tracking & HUD callouts",
-      "Kinetic titles & animated lower-thirds",
-      "Alpha-channel asset delivery on request",
-    ],
-  },
-  {
-    id: "youtube-thumbnails",
-    contactService: "branding",
-    category: "Design & Branding",
-    title: "YouTube Thumbnails",
-    summary:
-      "High-contrast, readable thumbnails composed specifically for mobile feeds and clear visual storytelling that earns the click without clutter.",
-    price: "₹200 – ₹250",
-    unit: "per thumbnail",
-    turnaround: "Under 24 hours",
-    revisions: "2 revisions",
-    deliverables: [
-      "1280×720 high-res PNG/JPG export",
-      "Clean lighting, cutouts & depth",
-      "Readable mobile-tested typography",
-      "A/B variant option available",
-    ],
-  },
-  {
-    id: "graphic-logo",
-    contactService: "branding",
-    category: "Design & Branding",
-    title: "Graphic & Logo Design",
-    summary:
-      "Distinctive creator emblems, campaign visuals, and social graphics designed to stay crisp from profile avatars to full-resolution banners.",
-    price: "₹400 – ₹600",
-    unit: "per asset",
-    turnaround: "24–48 hours",
-    revisions: "2 revisions",
-    deliverables: [
-      "Logos: ₹500–₹600 · Graphics: ₹400–₹550",
-      "High-resolution PNG & transparent exports",
-      "Matched color palette & typography",
-      "Consistent across YouTube, X & Discord",
-    ],
-  },
-  {
-    id: "banners-streamer",
-    contactService: "streamer-pack",
-    category: "Design & Branding",
-    title: "Banners & Streamer Packs",
-    summary:
-      "Complete channel visual identity—YouTube banners (₹1,000–₹1,500) or full OBS streamer packs with overlays, alerts, screens, and panels.",
-    price: "₹2,500 – ₹4,000",
-    unit: "full pack",
-    turnaround: "3–5 days",
-    revisions: "2 revisions",
-    deliverables: [
-      "Channel banners & safe-zone crops",
-      "Starting Soon, BRB & Offline screens",
-      "Stream overlays, facecam & panels",
-      "Organized OBS-ready folder delivery",
-    ],
-  },
-];
-
-const SHORTS_BUNDLES = [
-  {
-    name: "Starter",
-    clips: 10,
-    price: 2600,
-    perClip: 260,
-    cadence: "Flexible monthly delivery",
-    featured: false,
-  },
-  {
-    name: "Creator",
-    clips: 15,
-    price: 3600,
-    perClip: 240,
-    cadence: "Ideal for 3–4 posts / week",
-    featured: false,
-  },
-  {
-    name: "Growth",
-    clips: 20,
-    price: 4500,
-    perClip: 225,
-    cadence: "Daily reach with queue priority",
-    featured: true,
-  },
-  {
-    name: "Pro",
-    clips: 30,
-    price: 6600,
-    perClip: 220,
-    cadence: "Dedicated editor & daily drops",
-    featured: false,
+    filter: "Finishing & VFX" as PublicServiceCategory,
   },
 ];
 
@@ -298,13 +87,48 @@ const DELIVERY_SPECS = [
   { label: "Rush priority slot", value: "12-hour turnaround (+35%)" },
 ];
 
-export default function ServicesClient() {
+export default function ServicesClient({ services, packages }: ServicesClientProps) {
   const [activeCategory, setActiveCategory] = useState<ServiceCategory>("All");
 
+  const activeServices = useMemo(
+    () =>
+      [...services]
+        .filter((s) => s.enabled)
+        .sort((a, b) => a.displayOrder - b.displayOrder)
+        .map((s) => ({
+          ...s,
+          publicCategory: normalizePublicCategory(s.category),
+          formattedPrice: formatServicePriceRange(s),
+          contactSlug: resolveContactServiceSlug(s),
+        })),
+    [services]
+  );
+
+  const activeBundles = useMemo(
+    () => packages.filter((pkg) => pkg.active),
+    [packages]
+  );
+
   const filteredServices = useMemo(() => {
-    if (activeCategory === "All") return SERVICES;
-    return SERVICES.filter((item) => item.category === activeCategory);
-  }, [activeCategory]);
+    if (activeCategory === "All") return activeServices;
+    return activeServices.filter((item) => item.publicCategory === activeCategory);
+  }, [activeCategory, activeServices]);
+
+  const pillarCards = useMemo(
+    () =>
+      PILLARS.map((pillar) => {
+        const matches = activeServices.filter((s) => s.publicCategory === pillar.filter);
+        if (matches.length === 0) return { ...pillar, price: pillar.fallbackPrice };
+        const cheapest = matches.reduce((best, item) =>
+          item.priceMin < best.priceMin ? item : best
+        );
+        return {
+          ...pillar,
+          price: `From ₹${cheapest.priceMin.toLocaleString("en-IN")} ${cheapest.unitLabel}`,
+        };
+      }),
+    [activeServices]
+  );
 
   const serviceSchema = useMemo(
     () => ({
@@ -323,23 +147,23 @@ export default function ServicesClient() {
       hasOfferCatalog: {
         "@type": "OfferCatalog",
         name: "Post-Production Services",
-        itemListElement: SERVICES.map((service, index) => ({
+        itemListElement: activeServices.map((service, index) => ({
           "@type": "Offer",
           position: index + 1,
           itemOffered: {
             "@type": "Service",
-            name: service.title,
-            description: service.summary,
+            name: service.name,
+            description: service.description,
           },
           priceSpecification: {
             "@type": "PriceSpecification",
             priceCurrency: "INR",
-            description: `${service.price} ${service.unit}`,
+            description: `${service.formattedPrice} ${service.unitLabel}`,
           },
         })),
       },
     }),
-    []
+    [activeServices]
   );
 
   return (
@@ -455,7 +279,7 @@ export default function ServicesClient() {
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {PILLARS.map((pillar) => {
+            {pillarCards.map((pillar) => {
               const isSelected = activeCategory === pillar.filter;
               return (
                 <button
@@ -534,8 +358,8 @@ export default function ServicesClient() {
                 const active = activeCategory === category;
                 const count =
                   category === "All"
-                    ? SERVICES.length
-                    : SERVICES.filter((s) => s.category === category).length;
+                    ? activeServices.length
+                    : activeServices.filter((s) => s.publicCategory === category).length;
                 return (
                   <button
                     key={category}
@@ -570,51 +394,59 @@ export default function ServicesClient() {
                 className="flex flex-col rounded-2xl bg-[#080B10] border border-white/[0.08] hover:border-white/[0.18] transition-colors p-6 sm:p-7"
               >
                 <div className="flex items-center justify-between gap-3 text-xs text-zinc-500 mb-4">
-                  <span>{service.category}</span>
+                  <span>{service.publicCategory}</span>
                   <span className="font-mono tabular-nums">
-                    {service.turnaround} · {service.revisions}
+                    {service.deliveryTime} · {service.revisions}{" "}
+                    {service.revisions === 1 ? "revision" : "revisions"}
                   </span>
                 </div>
 
                 <h3 className="text-xl font-semibold text-white tracking-tight">
-                  {service.title}
+                  {service.name}
                 </h3>
 
                 <div className="mt-3 flex items-baseline gap-2">
                   <span className="text-2xl font-bold text-white font-mono tabular-nums">
-                    {service.price}
+                    {service.formattedPrice}
                   </span>
-                  <span className="text-xs text-zinc-500">{service.unit}</span>
+                  <span className="text-xs text-zinc-500">{service.unitLabel}</span>
                 </div>
 
                 <p className="mt-4 text-sm text-zinc-400 leading-relaxed">
-                  {service.summary}
+                  {service.description}
                 </p>
 
-                <ul className="mt-6 pt-5 border-t border-white/[0.07] space-y-2.5 flex-1">
-                  {service.deliverables.map((item) => (
-                    <li
-                      key={item}
-                      className="flex items-start gap-2.5 text-xs sm:text-[13px] text-zinc-300 leading-snug"
-                    >
-                      <Check className="w-4 h-4 text-[#38bdf8] shrink-0 mt-0.5" />
-                      <span>{item}</span>
-                    </li>
-                  ))}
-                </ul>
+                {service.addOns.length > 0 && (
+                  <ul className="mt-6 pt-5 border-t border-white/[0.07] space-y-2.5 flex-1">
+                    {service.addOns.map((item, idx) => (
+                      <li
+                        key={`${service.id}-${idx}`}
+                        className="flex items-start gap-2.5 text-xs sm:text-[13px] text-zinc-300 leading-snug"
+                      >
+                        <Check className="w-4 h-4 text-[#38bdf8] shrink-0 mt-0.5" />
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+                )}
 
                 <div className="mt-7 pt-5 border-t border-white/[0.07]">
                   <Link
-                    href={`/contact?service=${encodeURIComponent(service.contactService)}`}
+                    href={`/contact?service=${encodeURIComponent(service.contactSlug)}`}
                     prefetch={false}
                     className="w-full h-10 px-4 rounded-lg bg-white/[0.04] hover:bg-[#007fd4] border border-white/[0.1] hover:border-[#007fd4] text-sm font-medium text-white inline-flex items-center justify-between transition-colors whitespace-nowrap"
                   >
-                    <span>Book {service.title.split(" ")[0]}</span>
+                    <span>Book {service.name.split(" ")[0]}</span>
                     <ArrowRight className="w-4 h-4" />
                   </Link>
                 </div>
               </article>
             ))}
+            {filteredServices.length === 0 && (
+              <div className="col-span-full rounded-2xl border border-white/[0.08] bg-[#080B10] p-10 text-center text-sm text-zinc-400">
+                No packages are currently listed in this category. Select another filter or reach out for a custom quote.
+              </div>
+            )}
           </div>
         </div>
       </section>
@@ -622,76 +454,78 @@ export default function ServicesClient() {
       {/* ══════════════════════════════════════════════
           SHORTS & REELS BUNDLES
       ══════════════════════════════════════════════ */}
-      <section className="px-6 py-20 border-y border-white/[0.06] bg-[#050608]">
-        <div className="max-w-7xl mx-auto">
-          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
-            <div>
-              <p className="text-xs font-semibold text-[#38bdf8] tracking-wider mb-2">
-                Volume Savings
+      {activeBundles.length > 0 && (
+        <section className="px-6 py-20 border-y border-white/[0.06] bg-[#050608]">
+          <div className="max-w-7xl mx-auto">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-12">
+              <div>
+                <p className="text-xs font-semibold text-[#38bdf8] tracking-wider mb-2">
+                  Volume Savings
+                </p>
+                <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-white">
+                  Shorts &amp; Reels monthly bundles
+                </h2>
+              </div>
+              <p className="text-sm text-zinc-400 max-w-md leading-relaxed">
+                Lock lower per-clip pricing with reserved editing slots, consistent caption styling, and 24-hour delivery priority.
               </p>
-              <h2 className="text-2xl sm:text-4xl font-bold tracking-tight text-white">
-                Shorts &amp; Reels monthly bundles
-              </h2>
             </div>
-            <p className="text-sm text-zinc-400 max-w-md leading-relaxed">
-              Lock lower per-clip pricing with reserved editing slots, consistent caption styling, and 24-hour delivery priority.
-            </p>
-          </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-            {SHORTS_BUNDLES.map((bundle) => (
-              <div
-                key={bundle.name}
-                className={`rounded-2xl p-6 flex flex-col justify-between bg-[#080B10] border transition-colors ${
-                  bundle.featured
-                    ? "border-[#007fd4]"
-                    : "border-white/[0.08] hover:border-white/[0.18]"
-                }`}
-              >
-                <div>
-                  <div className="flex items-baseline justify-between gap-3 mb-4">
-                    <h3 className="text-lg font-semibold text-white">{bundle.name}</h3>
-                    {bundle.featured && (
-                      <span className="text-xs font-medium text-[#38bdf8]">
-                        Recommended
-                      </span>
-                    )}
-                  </div>
-
-                  <div className="flex items-baseline gap-2">
-                    <span className="text-3xl font-bold text-white font-mono tabular-nums">
-                      ₹{bundle.price.toLocaleString("en-IN")}
-                    </span>
-                    <span className="text-xs text-zinc-500">
-                      / {bundle.clips} clips
-                    </span>
-                  </div>
-
-                  <p className="mt-2 text-xs text-zinc-400 font-mono tabular-nums">
-                    ₹{bundle.perClip} per short · 2 revisions each
-                  </p>
-                  <p className="mt-4 pt-4 border-t border-white/[0.07] text-xs text-zinc-400 leading-relaxed">
-                    {bundle.cadence}
-                  </p>
-                </div>
-
-                <Link
-                  href={`/contact?service=shorts&bundle=${encodeURIComponent(bundle.name)}`}
-                  prefetch={false}
-                  className={`mt-6 h-10 px-4 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap ${
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+              {activeBundles.map((bundle) => (
+                <div
+                  key={bundle.id}
+                  className={`rounded-2xl p-6 flex flex-col justify-between bg-[#080B10] border transition-colors ${
                     bundle.featured
-                      ? "bg-[#007fd4] hover:bg-[#008cf2] text-white"
-                      : "bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.1] text-white"
+                      ? "border-[#007fd4]"
+                      : "border-white/[0.08] hover:border-white/[0.18]"
                   }`}
                 >
-                  <span>Choose {bundle.name}</span>
-                  <ArrowRight className="w-4 h-4" />
-                </Link>
-              </div>
-            ))}
+                  <div>
+                    <div className="flex items-baseline justify-between gap-3 mb-4">
+                      <h3 className="text-lg font-semibold text-white">{bundle.name}</h3>
+                      {bundle.featured && (
+                        <span className="text-xs font-medium text-[#38bdf8]">
+                          Recommended
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex items-baseline gap-2">
+                      <span className="text-3xl font-bold text-white font-mono tabular-nums">
+                        ₹{bundle.totalPrice.toLocaleString("en-IN")}
+                      </span>
+                      <span className="text-xs text-zinc-500">
+                        / {bundle.quantity} clips
+                      </span>
+                    </div>
+
+                    <p className="mt-2 text-xs text-zinc-400 font-mono tabular-nums">
+                      ₹{bundle.unitPrice.toLocaleString("en-IN")} per short · 2 revisions each
+                    </p>
+                    <p className="mt-4 pt-4 border-t border-white/[0.07] text-xs text-zinc-400 leading-relaxed">
+                      {bundle.cadence || bundle.includedServices.join(" · ") || bundle.serviceGroup}
+                    </p>
+                  </div>
+
+                  <Link
+                    href={`/contact?service=shorts&bundle=${encodeURIComponent(bundle.name)}`}
+                    prefetch={false}
+                    className={`mt-6 h-10 px-4 rounded-lg text-sm font-semibold inline-flex items-center justify-center gap-2 transition-colors whitespace-nowrap ${
+                      bundle.featured
+                        ? "bg-[#007fd4] hover:bg-[#008cf2] text-white"
+                        : "bg-white/[0.05] hover:bg-white/[0.1] border border-white/[0.1] text-white"
+                    }`}
+                  >
+                    <span>Choose {bundle.name}</span>
+                    <ArrowRight className="w-4 h-4" />
+                  </Link>
+                </div>
+              ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      )}
 
       {/* ══════════════════════════════════════════════
           WORKFLOW & DELIVERY STANDARDS

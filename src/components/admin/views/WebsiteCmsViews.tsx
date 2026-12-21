@@ -140,6 +140,7 @@ export function PagesContentView() {
   const w = state.website;
   const [faqQ, setFaqQ] = useState("");
   const [faqA, setFaqA] = useState("");
+  const [saving, setSaving] = useState(false);
 
   const patch = (next: Partial<typeof w>) => {
     updateState((prev) => ({
@@ -156,22 +157,58 @@ export function PagesContentView() {
     pushToast("FAQ added", "success");
   };
 
+  const saveContent = async () => {
+    setSaving(true);
+    try {
+      const res = await fetch("/api/admin/settings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contactEmail: w.contactEmail,
+          phone: w.contactPhone,
+          address: w.contactAddress,
+          instagramUrl: w.socialInstagram,
+          youtubeUrl: w.socialYoutube,
+          discordUrl: w.socialDiscord,
+          socialTwitter: w.socialTwitter,
+          footerTagline: w.footerTagline,
+          aboutHeading: w.aboutHeading,
+          aboutBody: w.aboutBody,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        pushToast(data.error || "Failed to save to database — changes kept locally only", "error");
+        return;
+      }
+
+      updateState(
+        (prev) => ({
+          ...prev,
+          website: {
+            ...prev.website,
+            publishedAt: new Date().toISOString().slice(0, 10),
+            hasUnpublishedChanges: false,
+          },
+        }),
+        { actor: state.settings.ownerName, action: "Saved Pages & Content", entity: "Footer & Contact", category: "CMS" }
+      );
+      pushToast("Saved and published live to Footer and landing page", "success");
+    } catch {
+      pushToast("Network error while saving content", "error");
+    } finally {
+      setSaving(false);
+    }
+  };
+
   return (
     <div className="space-y-6">
       <PageHeader
         title="Pages & Content"
-        description="Manage About copy, studio contact info, social handles, footer text, and FAQs."
+        description="Manage About copy, studio contact info, social handles, footer text, and FAQs. Saving updates your live footer and landing page immediately."
         actions={
-          <PrimaryButton
-            onClick={() => {
-              updateState((prev) => ({
-                ...prev,
-                website: { ...prev.website, publishedAt: new Date().toISOString().slice(0, 10), hasUnpublishedChanges: false },
-              }));
-              pushToast("Content changes saved", "success");
-            }}
-          >
-            Save Content
+          <PrimaryButton onClick={() => void saveContent()} disabled={saving}>
+            {saving ? "Saving..." : "Save Content"}
           </PrimaryButton>
         }
       />

@@ -191,7 +191,15 @@ export interface MessageThread {
 export interface ServiceRecord {
   id: string;
   name: string;
-  category: "Video Editing" | "Design" | "Bundles" | "Branding";
+  category:
+    | "Video Editing"
+    | "Short-Form"
+    | "Finishing & VFX"
+    | "Design & Branding"
+    | "Design"
+    | "Bundles"
+    | "Branding";
+  contactService?: string;
   description: string;
   priceMin: number;
   priceMax: number;
@@ -213,6 +221,7 @@ export interface PackageRecord {
   unitPrice: number;
   totalPrice: number;
   discountPercent: number;
+  cadence?: string;
   includedServices: string[];
   bonusFeatures: string[];
   expiresAt: string;

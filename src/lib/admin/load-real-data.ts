@@ -1,6 +1,13 @@
 import prisma from "@/database/prisma";
 import { initialAdminState } from "./seed-data";
 import {
+  DEFAULT_PACKAGES,
+  DEFAULT_SERVICES,
+  sanitizePackagesList,
+  sanitizeServicesList,
+} from "@/lib/services-catalog-defaults";
+import { SERVICES_CONTENT_BLOCK_KEY } from "@/lib/public-services-catalog";
+import {
   ActivityLogRecord,
   AdminState,
   AssetCategory,
@@ -224,6 +231,8 @@ export async function loadRealAdminData(): Promise<Partial<AdminState>> {
       dbAssets,
       dbRedirects,
       dbSiteConfig,
+      dbPageContent,
+      dbServicesCatalog,
       dbTimeline,
     ] = await Promise.all([
       prisma.editor.findMany({ orderBy: { createdAt: "desc" } }).catch(() => []),
@@ -240,6 +249,8 @@ export async function loadRealAdminData(): Promise<Partial<AdminState>> {
         .catch(() => []),
       prisma.urlRedirect.findMany({ orderBy: { createdAt: "desc" } }).catch(() => []),
       prisma.siteConfig.findUnique({ where: { key: "contact" } }).catch(() => null),
+      prisma.contentBlock.findUnique({ where: { key: "site.pages_content" } }).catch(() => null),
+      prisma.contentBlock.findUnique({ where: { key: SERVICES_CONTENT_BLOCK_KEY } }).catch(() => null),
       prisma.timelineEvent.findMany({ orderBy: { createdAt: "desc" }, take: 30 }).catch(() => []),
     ]);
 
@@ -268,7 +279,7 @@ export async function loadRealAdminData(): Promise<Partial<AdminState>> {
         id: e.id,
         name: e.name,
         email: "",
-        role: (e.roleId || "Video Editor") as string,
+        role: e.role || "Video Editor",
         specialty: e.specialties.join(", "),
         availability,
         capacityPercent: capacity,
@@ -450,24 +461,56 @@ export async function loadRealAdminData(): Promise<Partial<AdminState>> {
     result.activity = activity;
     result.activePortalClientId = clients[0]?.id ?? "";
 
-    if (dbSiteConfig) {
+    const rawCatalog =
+      dbServicesCatalog?.content &&
+      typeof dbServicesCatalog.content === "object" &&
+      !Array.isArray(dbServicesCatalog.content)
+        ? (dbServicesCatalog.content as Record<string, unknown>)
+        : null;
+    const dbServices = rawCatalog ? sanitizeServicesList(rawCatalog.services) : null;
+    const dbPackages = rawCatalog ? sanitizePackagesList(rawCatalog.packages) : null;
+    result.services = dbServices !== null ? dbServices : DEFAULT_SERVICES;
+    result.packages = dbPackages !== null ? dbPackages : DEFAULT_PACKAGES;
+
+    const extraContent =
+      dbPageContent?.content && typeof dbPageContent.content === "object" && !Array.isArray(dbPageContent.content)
+        ? (dbPageContent.content as Record<string, unknown>)
+        : {};
+
+    if (dbSiteConfig || dbPageContent) {
       result.website = {
         ...initialAdminState.website,
-        contactEmail: dbSiteConfig.contactEmail ?? "",
-        contactPhone: dbSiteConfig.phone ?? "",
-        contactAddress: dbSiteConfig.address ?? "",
-        socialInstagram: dbSiteConfig.instagramUrl ?? "",
-        socialYoutube: dbSiteConfig.youtubeUrl ?? "",
-        socialDiscord: dbSiteConfig.discordUrl ?? "",
+        contactEmail: dbSiteConfig?.contactEmail ?? "",
+        contactPhone: dbSiteConfig?.phone ?? "",
+        contactAddress: dbSiteConfig?.address ?? "",
+        socialInstagram: dbSiteConfig?.instagramUrl ?? "",
+        socialYoutube: dbSiteConfig?.youtubeUrl ?? "",
+        socialDiscord: dbSiteConfig?.discordUrl ?? "",
+        socialTwitter: typeof extraContent.socialTwitter === "string" ? extraContent.socialTwitter : "",
+        footerTagline:
+          typeof extraContent.footerTagline === "string" && extraContent.footerTagline.trim()
+            ? extraContent.footerTagline
+            : initialAdminState.website.footerTagline,
+        aboutHeading:
+          typeof extraContent.aboutHeading === "string" && extraContent.aboutHeading.trim()
+            ? extraContent.aboutHeading
+            : initialAdminState.website.aboutHeading,
+        aboutBody:
+          typeof extraContent.aboutBody === "string" && extraContent.aboutBody.trim()
+            ? extraContent.aboutBody
+            : initialAdminState.website.aboutBody,
       };
-      result.settings = {
-        ...initialAdminState.settings,
-        ownerEmail: dbSiteConfig.contactEmail ?? "",
-        allowedAdminIds: dbSiteConfig.adminDiscordIds ?? "",
-      };
+      if (dbSiteConfig) {
+        result.settings = {
+          ...initialAdminState.settings,
+          ownerEmail: dbSiteConfig.contactEmail ?? "",
+          allowedAdminIds: dbSiteConfig.adminDiscordIds ?? "",
+        };
+      }
     }
   } catch {
-    // Keep clean empty defaults if database is unavailable
+    result.services = DEFAULT_SERVICES;
+    result.packages = DEFAULT_PACKAGES;
   }
 
   return result;
