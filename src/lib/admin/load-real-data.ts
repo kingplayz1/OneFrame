@@ -268,7 +268,7 @@ export async function loadRealAdminData(): Promise<Partial<AdminState>> {
         id: e.id,
         name: e.name,
         email: "",
-        role: e.role || "Video Editor",
+        role: (e.roleId || "Video Editor") as string,
         specialty: e.specialties.join(", "),
         availability,
         capacityPercent: capacity,

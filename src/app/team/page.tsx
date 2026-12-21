@@ -62,7 +62,7 @@ export default async function TeamPage() {
   let team: TeamMember[] = [];
 
   try {
-    team = await prisma.editor.findMany({
+    const rawTeam = await prisma.editor.findMany({
       orderBy: { createdAt: "asc" },
       select: {
         id: true,
@@ -77,8 +77,22 @@ export default async function TeamPage() {
         software: true,
         yearsExp: true,
         projectCount: true,
-      }
+      },
     });
+    team = rawTeam.map(member => ({
+      id: member.id,
+      name: member.name,
+      slug: member.slug,
+      role: (member.role || "Editor") as string,
+      bio: member.bio,
+      imageUrl: member.imageUrl,
+      coverImageUrl: member.coverImageUrl,
+      location: member.location,
+      specialties: member.specialties || [],
+      software: member.software || [],
+      yearsExp: member.yearsExp,
+      projectCount: member.projectCount,
+    }));
   } catch (e) {
     console.error("Failed to fetch team:", e);
   }
