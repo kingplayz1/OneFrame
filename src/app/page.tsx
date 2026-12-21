@@ -1,5 +1,6 @@
 import { prisma } from "@/auth";
 import HomeClient from "./HomeClient";
+import { getPublicSiteConfig } from "@/lib/public-site-config";
 import type { Metadata } from "next";
 
 export const revalidate = 60;
@@ -81,11 +82,14 @@ export default async function Home() {
     console.error("Home page DB error:", e);
   }
 
+  const siteConfig = await getPublicSiteConfig();
+
   return (
     <HomeClient
       featuredProjects={featuredProjects}
       teamCount={teamCount}
       projectCount={projectCount}
+      siteConfig={siteConfig}
     />
   );
 }

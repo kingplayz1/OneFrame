@@ -13,7 +13,7 @@ async function main() {
     create: {
       name: "Vivek",
       slug: "vivek",
-      roleId: "rol_HeadsEditor",
+      role: "Heads Editor",
       bio: "Lead editor at OneFrame Studios with a sharp eye for storytelling, rhythm, and cinematic pacing. Specialising in high-octane gaming montages and long-form content that keeps viewers locked in till the last frame.",
       software: ["Premiere Pro", "After Effects", "DaVinci Resolve"],
       specialties: ["Gaming Videos", "Long-Form Editing", "Reels", "Motion Graphics"],
@@ -29,7 +29,7 @@ async function main() {
     create: {
       name: "Anurag Edits",
       slug: "anurag-edits",
-      roleId: "rol_VideoEditor",
+      role: "Video Editor",
       bio: "A versatile video editor with a strong portfolio of commercial, branded content, and short-form social media edits. Passionate about visual storytelling and delivering polished finishes on every frame.",
       software: ["Premiere Pro", "After Effects", "Final Cut Pro"],
       specialties: ["Short-Form Content", "Reels", "Commercial Editing", "Social Media"],
@@ -46,7 +46,7 @@ async function main() {
     create: {
       name: "Niloy Das",
       slug: "niloy-das",
-      roleId: "rol_VideoEditor",
+      role: "Video Editor",
       bio: "Creative video editor with a strong design sensibility, blending visual effects, motion graphics, and precise cutting to craft immersive visual experiences. Portfolio available on Behance.",
       software: ["Premiere Pro", "After Effects", "Photoshop"],
       specialties: ["VFX Integration", "Motion Graphics", "Color Grading", "Short Films"],
